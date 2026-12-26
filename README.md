@@ -9,7 +9,7 @@ The goal is a pipeline someone could run in production: files land, each layer h
 | Stage | What | State |
 |---|---|---|
 | 1 | Bronze and silver: ingestion, cleaning and data-quality rules | Running in Databricks Free Edition. First full run on 26 December 2026: eight tables, no errors, and the rules flagged the same three defects as the local tests. |
-| 2 | Gold: site performance, regional series, regional roll-up and a data dictionary that is also the column comments in Unity Catalog | Code written and tested locally on the published files. Not yet run in Databricks. |
+| 2 | Gold: site performance, regional series, regional roll-up and a data dictionary that is also the column comments in Unity Catalog | Running in Databricks. Run on 26 December 2026: twelve tables, no errors, row counts and rule results as the local tests predict. |
 | 3 | Regional unemployment forecast, tracked and registered | Planned |
 | 4 | Scoring, forecast monitoring, dashboard, scheduled job | Planned |
 | 5 | Statistical analysis in R | Planned |
@@ -70,6 +70,18 @@ Row counts and rule results from the pipeline's own Tables panel (the panel roun
 The unmet rules are warnings on known defects in the published files, listed below. They are the same three the local tests expect.
 
 The queries in [sql/validate_silver_known_defects.sql](sql/validate_silver_known_defects.sql) list the sites behind the two `es_site` warnings: 4 with no financial record and 12 with no valid postal code.
+
+## Second run: gold added, and nothing reloaded
+
+![Pipeline graph with twelve tables: landing folders, bronze, silver and gold](docs/screenshots/pipeline-graph-gold.png)
+
+![Tables panel after the second run: twelve tables succeeded](docs/screenshots/pipeline-tables-gold.png)
+
+Three things this run shows:
+
+- The four bronze tables output nothing. No new file had arrived, so Auto Loader loaded nothing again. That is the incremental load working.
+- Three silver tables report "No change" and were not recomputed. `es_site` was rebuilt because its definition changed (it gained `est_phase`).
+- The four gold tables match the local tests: 258 sites, 2,268 region-months (shown as 2.3K), 11 regions and 139 dictionary rows, with every gold rule met.
 
 ## A finding that changes how the cost figures are read
 

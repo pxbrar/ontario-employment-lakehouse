@@ -44,9 +44,9 @@ Five site names and four provider names lost accented letters or dashes in the p
 
 Twelve sites were published without the first letter of the postal code. The letter could be guessed from the city, but a guess stored as data looks the same as a fact. The value is NULL and the `valid_postal_code` rule counts it.
 
-## 11. Silver views recompute in full on each run
+## 11. How much is recomputed is left to Databricks, and checked
 
-Databricks reports the four silver materialized views as "Full recompute" rather than incremental. That follows from decision 5: picking the newest file per key is a window over the whole bronze table. At this size (the largest bronze table is about 400,000 rows and a refresh takes seconds) a full recompute is the simpler and safer choice. If the tables grew, the first change would be to apply the newest-file rule with a change-data-capture flow in the pipeline instead of a window.
+On the first run every materialized view was a "Full recompute". On the second run, with no new files, the bronze tables loaded nothing, three silver views reported "No change" and were skipped, and only the views whose definition had changed were rebuilt. When new data does arrive, picking the newest file per key (decision 5) is a window over the bronze table, so those views will recompute in full. At this size (the largest bronze table is about 400,000 rows and a refresh takes seconds) that is the simpler and safer choice. If the tables grew, the first change would be to apply the newest-file rule with a change-data-capture flow in the pipeline instead of a window.
 
 ## 12. The data dictionary is code, and it is the table schema
 
