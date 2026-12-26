@@ -82,6 +82,14 @@ def test_widgets_fit_the_grid_and_do_not_overlap():
         assert len(cells) == builder.GRID_COLUMNS * height, f"{page['displayName']} has a gap"
 
 
+def test_counts_of_people_are_shown_in_full():
+    in_full = {
+        w["name"] for _page, w, _pos in CHARTS
+        if kind(w) == "counter" and w["spec"]["encodings"]["value"].get("format", {}).get("abbreviation") == "none"
+    }
+    assert in_full == {"es-assisted-clients", "es-employed-at-exit"}
+
+
 def test_widget_versions_follow_the_published_examples():
     assert {(kind(w), w["spec"]["version"]) for _page, w, _pos in CHARTS} == {
         ("counter", 2), ("table", 1), ("bar", 3), ("line", 3),
@@ -103,6 +111,7 @@ def test_every_query_runs_and_returns_what_is_expected(answers):
         "forecasts": 33,
         "monitoring_latest": 1,
         "backtest_by_year": 10 * 4,  # ten years, four methods
+        "bias_by_region": 11,
         "accuracy_by_region": 0,     # nothing has matured yet
     }
 
@@ -126,6 +135,14 @@ def test_totals_match_the_figures_worked_out_from_the_files(answers):
     latest = answers["monitoring_latest"][0].iloc[0]
     assert latest["status"] == "waiting" and latest["forecasts_awaiting_actuals"] == 33
     assert latest["latest_data_month"] == "2026-11"
+
+    bias = answers["bias_by_region"][0].set_index("geo_name")
+    assert set(bias["row_count"]) == {44}  # forecasts made from 2023 on, per region
+    assert bias["avg_forecast_error"].round(2).to_dict() == {
+        "Kitchener-Waterloo-Barrie": -0.30, "Toronto": -0.06, "Hamilton-Niagara Peninsula": -0.06, "Ottawa": -0.04,
+        "Windsor-Sarnia": -0.04, "Stratford-Bruce Peninsula": 0.03, "London": 0.13, "Kingston-Pembroke": 0.30,
+        "Northeast": 0.40, "Northwest": 0.67, "Muskoka-Kawarthas": 0.68,
+    }
 
     by_year = answers["backtest_by_year"][0]
     ridge = by_year[by_year["method"] == "Ridge regression"]["mean_absolute_error"].mean()

@@ -33,6 +33,7 @@ DATASETS = {
     "forecasts": ("Forecasts not yet published", "dashboards/datasets/forecasts.sql"),
     "monitoring_latest": ("Latest monitoring run", "dashboards/datasets/monitoring_latest.sql"),
     "backtest_by_year": ("Backtest error by year", "dashboards/datasets/backtest_by_year.sql"),
+    "bias_by_region": ("Forecast bias by region", "sql/forecast_bias_by_region.sql"),
     "accuracy_by_region": ("Checked forecasts by region", "dashboards/datasets/accuracy_by_region.sql"),
 }
 
@@ -67,15 +68,28 @@ def text(name: str, *lines: str) -> dict:
     return {"name": name, "multilineTextboxSpec": {"lines": [line + "\n" for line in lines]}}
 
 
-def counter(name: str, dataset: str, column: str, title: str, description: str = "") -> dict:
+# Counters shorten large numbers by default (104,030 becomes 104.03K). A count of
+# people is shown in full.
+WHOLE_NUMBER = {
+    "type": "number-plain",
+    "decimalPlaces": {"type": "max", "places": 0},
+    "abbreviation": "none",
+    "hideGroupSeparator": False,
+}
+
+
+def counter(name: str, dataset: str, column: str, title: str, description: str = "", in_full: bool = False) -> dict:
     """A single number. The dataset returns one row, so the column is shown as it is."""
+    value = {"fieldName": column, "displayName": title}
+    if in_full:
+        value["format"] = WHOLE_NUMBER
     return {
         "name": name,
         "queries": _query(dataset, [_field(column)], disaggregated=True),
         "spec": {
             "version": 2,
             "widgetType": "counter",
-            "encodings": {"value": {"fieldName": column, "displayName": title}},
+            "encodings": {"value": value},
             "frame": _frame(title, description),
         },
     }
@@ -192,8 +206,14 @@ EMPLOYMENT_SERVICE = [
         ),
         0, 0, 6, 3,
     ),
-    (counter("es-assisted-clients", "es_totals", "assisted_clients", "Assisted clients", "Closed service plans"), 0, 3, 2, 2),
-    (counter("es-employed-at-exit", "es_totals", "employed_at_exit", "Employed at exit", "When the plan closed"), 2, 3, 2, 2),
+    (
+        counter("es-assisted-clients", "es_totals", "assisted_clients", "Assisted clients", "Closed service plans", in_full=True),
+        0, 3, 2, 2,
+    ),
+    (
+        counter("es-employed-at-exit", "es_totals", "employed_at_exit", "Employed at exit", "When the plan closed", in_full=True),
+        2, 3, 2, 2,
+    ),
     (
         counter(
             "es-approved-expenditure", "es_totals", "approved_expenditure_millions",
@@ -212,8 +232,8 @@ EMPLOYMENT_SERVICE = [
     (
         bar(
             "es-employed-at-exit-rate", "es_by_catchment", "catchment_area", "employed_at_exit_percent",
-            "Employed at exit", "Catchment area", "Percent of assisted clients", color="est_phase",
-            color_title="Rollout phase", description="Sites where both counts were published",
+            "Employed at exit", "Catchment area", "Percent", color="est_phase",
+            color_title="Rollout phase", description="Percent of assisted clients, sites where both counts were published",
         ),
         3, 5, 3, 7,
     ),
@@ -252,7 +272,7 @@ LABOUR_MARKET = [
             "The forecast is for three months after the latest published month. Each range is where the actual rate "
             "landed about 80% of the time when the model was tested on past years.",
         ),
-        0, 0, 6, 3,
+        0, 0, 6, 2,
     ),
     (
         line(
@@ -260,7 +280,7 @@ LABOUR_MARKET = [
             "Unemployment rate by economic region", "Month", "Percent", "Economic region",
             description="Last five years of published months",
         ),
-        0, 3, 6, 7,
+        0, 2, 6, 7,
     ),
     (
         bar(
@@ -268,7 +288,7 @@ LABOUR_MARKET = [
             "Forecast change in the unemployment rate over the next three months", "Economic region",
             "Percentage points", description="From the latest published month. Above zero means a higher rate is forecast.",
         ),
-        0, 10, 6, 6,
+        0, 9, 6, 6,
     ),
     (
         table(
@@ -286,7 +306,7 @@ LABOUR_MARKET = [
             ],
             "Forecasts waiting for their actual figure",
         ),
-        0, 16, 6, 9,
+        0, 15, 6, 9,
     ),
 ]
 
@@ -301,7 +321,7 @@ FORECAST_QUALITY = [
             "for a review when the model has been no better than no change over the last twelve target months, or "
             "when fewer than 60% of actual rates fell inside the published ranges.",
         ),
-        0, 0, 6, 3,
+        0, 0, 6, 2,
     ),
     (
         table(
@@ -315,22 +335,31 @@ FORECAST_QUALITY = [
             ],
             "Latest monitoring run",
         ),
-        0, 3, 6, 3,
+        0, 2, 6, 3,
     ),
     (
         counter(
             "fq-awaiting", "monitoring_latest", "forecasts_awaiting_actuals", "Forecasts waiting for their actual figure",
         ),
-        0, 6, 3, 2,
+        0, 5, 3, 2,
     ),
-    (counter("fq-checked", "monitoring_latest", "forecasts_checked", "Forecasts checked so far"), 3, 6, 3, 2),
+    (counter("fq-checked", "monitoring_latest", "forecasts_checked", "Forecasts checked so far"), 3, 5, 3, 2),
     (
         line(
             "fq-backtest-by-year", "backtest_by_year", "year", "YEAR", "mean_absolute_error", "method",
             "Average miss by year in the backtest", "Year the forecasts were made", "Percentage points", "Method",
             description="Each year forecast by a model trained only on what had been published before it. Lower is better.",
         ),
-        0, 8, 6, 7,
+        0, 7, 6, 7,
+    ),
+    (
+        bar(
+            "fq-bias-by-region", "bias_by_region", "geo_name", "avg_forecast_error",
+            "Where the model has run high or low since 2023", "Economic region", "Percentage points",
+            description="Average of forecast minus actual rate in the backtest, 44 forecasts per region. "
+            "Above zero means the forecast was too high.",
+        ),
+        0, 14, 6, 6,
     ),
     (
         table(
@@ -346,7 +375,7 @@ FORECAST_QUALITY = [
             "Published forecasts checked against the actual rate, by region",
             "Empty until the first forecast month is published.",
         ),
-        0, 15, 6, 6,
+        0, 20, 6, 5,
     ),
 ]
 

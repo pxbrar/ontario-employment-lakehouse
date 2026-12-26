@@ -120,13 +120,24 @@ The training notebook then registered the model in Unity Catalog, and the scorin
 
 The fifteen forecasts in view match the local run to two decimals, which is the check that the model trained in the workspace is the model the tests describe.
 
+The backtest as the training notebook reported it in the workspace, in percentage points:
+
+| Method | Mean absolute error | Excluding 2020 and 2021 | Years better than no change |
+|---|---|---|---|
+| Ridge regression | 0.875 | 0.679 | 7 of 10 |
+| Gradient boosting | 0.889 | 0.676 | 7 of 10 |
+| No change | 1.034 | 0.806 | - |
+| Same change as last year | 1.216 | 0.901 | 6 of 10 |
+
+Ridge and the two baselines are identical to the local run. Gradient boosting differs in the third decimal (0.892 locally), most likely from a different scikit-learn version.
+
 ## A finding that changes how the cost figures are read
 
 Cost per assisted client in York, Halton and Stratford-Bruce Peninsula comes to about $400 to $475, against $1,600 to $3,200 everywhere else. Those three areas were in the first phase of Ontario's move to a new employment services model, with their new service system managers selected in April 2022, so the ministry's financial records for 2022-23 appear to cover only part of the year there. Every site carries its rollout phase (`est_phase`) so comparisons can be made within a phase. See [docs/data-profile.md](docs/data-profile.md).
 
 ## The forecast
 
-A model forecasts each region's unemployment rate three months ahead. Over ten years of forecasts made the way they would have been at the time, it is 15% better than assuming the rate stays where it is (mean absolute error 0.875 against 1.034 percentage points). In three of those ten years it was no better, and it runs high in the north. The full account, including what it cannot do, is in [docs/model.md](docs/model.md).
+A model forecasts each region's unemployment rate three months ahead. Over ten years of forecasts made the way they would have been at the time, it is 15% better than assuming the rate stays where it is (mean absolute error 0.875 against 1.034 percentage points). In three of those ten years it was no better, and it runs high in the north and in Muskoka-Kawarthas ([sql/forecast_bias_by_region.sql](sql/forecast_bias_by_region.sql)). The full account, including what it cannot do, is in [docs/model.md](docs/model.md).
 
 The model is only promoted if it beats that baseline by a set margin, and the scoring notebook loads it by alias, so a better version replaces it without a code change.
 

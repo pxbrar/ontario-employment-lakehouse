@@ -176,6 +176,20 @@
       ]
     },
     {
+      "name": "bias_by_region",
+      "displayName": "Forecast bias by region",
+      "queryLines": [
+        "SELECT\n",
+        "  geo_name,\n",
+        "  AVG(forecast_ridge - actual_rate) AS avg_forecast_error,\n",
+        "  COUNT(*) AS row_count\n",
+        "FROM employment_lakehouse.ml.forecast_backtest\n",
+        "WHERE fold_year >= 2023\n",
+        "GROUP BY geo_name\n",
+        "ORDER BY avg_forecast_error\n"
+      ]
+    },
+    {
       "name": "accuracy_by_region",
       "displayName": "Checked forecasts by region",
       "queryLines": [
@@ -249,7 +263,16 @@
               "encodings": {
                 "value": {
                   "fieldName": "assisted_clients",
-                  "displayName": "Assisted clients"
+                  "displayName": "Assisted clients",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    },
+                    "abbreviation": "none",
+                    "hideGroupSeparator": false
+                  }
                 }
               },
               "frame": {
@@ -291,7 +314,16 @@
               "encodings": {
                 "value": {
                   "fieldName": "employed_at_exit",
-                  "displayName": "Employed at exit"
+                  "displayName": "Employed at exit",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    },
+                    "abbreviation": "none",
+                    "hideGroupSeparator": false
+                  }
                 }
               },
               "frame": {
@@ -460,7 +492,7 @@
                   "scale": {
                     "type": "quantitative"
                   },
-                  "displayName": "Percent of assisted clients"
+                  "displayName": "Percent"
                 },
                 "color": {
                   "fieldName": "est_phase",
@@ -474,7 +506,7 @@
                 "showTitle": true,
                 "title": "Employed at exit",
                 "showDescription": true,
-                "description": "Sites where both counts were published"
+                "description": "Percent of assisted clients, sites where both counts were published"
               }
             }
           },
@@ -857,7 +889,7 @@
             "x": 0,
             "y": 0,
             "width": 6,
-            "height": 3
+            "height": 2
           }
         },
         {
@@ -922,7 +954,7 @@
           },
           "position": {
             "x": 0,
-            "y": 3,
+            "y": 2,
             "width": 6,
             "height": 7
           }
@@ -978,7 +1010,7 @@
           },
           "position": {
             "x": 0,
-            "y": 10,
+            "y": 9,
             "width": 6,
             "height": 6
           }
@@ -1294,7 +1326,7 @@
           },
           "position": {
             "x": 0,
-            "y": 16,
+            "y": 15,
             "width": 6,
             "height": 9
           }
@@ -1321,7 +1353,7 @@
             "x": 0,
             "y": 0,
             "width": 6,
-            "height": 3
+            "height": 2
           }
         },
         {
@@ -1510,7 +1542,7 @@
           },
           "position": {
             "x": 0,
-            "y": 3,
+            "y": 2,
             "width": 6,
             "height": 3
           }
@@ -1550,7 +1582,7 @@
           },
           "position": {
             "x": 0,
-            "y": 6,
+            "y": 5,
             "width": 3,
             "height": 2
           }
@@ -1590,7 +1622,7 @@
           },
           "position": {
             "x": 3,
-            "y": 6,
+            "y": 5,
             "width": 3,
             "height": 2
           }
@@ -1657,9 +1689,65 @@
           },
           "position": {
             "x": 0,
-            "y": 8,
+            "y": 7,
             "width": 6,
             "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "fq-bias-by-region",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "bias_by_region",
+                  "fields": [
+                    {
+                      "name": "geo_name",
+                      "expression": "`geo_name`"
+                    },
+                    {
+                      "name": "sum(avg_forecast_error)",
+                      "expression": "SUM(`avg_forecast_error`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "geo_name",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Economic region"
+                },
+                "y": {
+                  "fieldName": "sum(avg_forecast_error)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Percentage points"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Where the model has run high or low since 2023",
+                "showDescription": true,
+                "description": "Average of forecast minus actual rate in the backtest, 44 forecasts per region. Above zero means the forecast was too high."
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 6,
+            "height": 6
           }
         },
         {
@@ -1884,9 +1972,9 @@
           },
           "position": {
             "x": 0,
-            "y": 15,
+            "y": 20,
             "width": 6,
-            "height": 6
+            "height": 5
           }
         }
       ]

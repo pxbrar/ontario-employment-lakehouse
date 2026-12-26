@@ -56,6 +56,8 @@ Mean absolute error in percentage points.
 
 Ridge regression is 15% better than persistence, with or without the pandemic years, and is the simpler of the two models. It is the registered champion.
 
+The table is from the local run. The run in Databricks gave the same figures for ridge and both baselines. Gradient boosting came out at 0.889 there (0.676 excluding 2020 and 2021), a difference in the third decimal that is most likely a different scikit-learn version. The two models' mean absolute errors are within 0.02 of each other in both runs; the rule takes the lower error over all years, which is ridge both times.
+
 By year:
 
 | Year | Persistence | Ridge |
@@ -96,7 +98,7 @@ By region, beside the survey's own standard error for the rate:
 
 ## Known limits
 
-- **It runs high in the north.** Over the backtest the model over-forecast the Northeast by 0.42 points and the Northwest by 0.44 on average, and by more since 2023. It under-forecast Kitchener-Waterloo-Barrie by 0.36. The published range is built from each region's own misses, so it reflects this; the point forecast does not.
+- **It runs high in the north and in Muskoka-Kawarthas.** Over the whole backtest the model over-forecast the Northeast by 0.42 points and the Northwest by 0.44 on average, and under-forecast Kitchener-Waterloo-Barrie by 0.36. For forecasts made from 2023 on ([sql/forecast_bias_by_region.sql](../sql/forecast_bias_by_region.sql)) it is high by 0.68 in Muskoka-Kawarthas, 0.67 in the Northwest, 0.40 in the Northeast and 0.30 in Kingston-Pembroke, and low by 0.30 in Kitchener-Waterloo-Barrie; the other six regions are within 0.13 of zero. The published range is built from each region's own misses, so it reflects this; the point forecast does not.
 - **It cannot see shocks.** Every method failed in 2020.
 - **The backtest uses today's figures.** Past months have since been revised. A forecast made at the time would have used the figures as first published, so the backtest is somewhat kind to every method.
 - **The ranges are empirical.** They are the 10th and 90th percentile of past misses per region, not a statistical model of uncertainty.
@@ -131,7 +133,7 @@ These are thresholds for a person to act on, not automation. Nothing is retraine
 
 ## First run in Databricks
 
-On 26 December 2026 the training notebook registered ridge regression as version 1 of `employment_lakehouse.ml.unemployment_rate_change_3m` with the `champion` alias, and the scoring notebook wrote 33 forecasts for December 2026 to February 2027. The first fifteen, compared line by line, match the local run to two decimals: forecast, range and baseline.
+On 26 December 2026 the training notebook registered ridge regression as version 1 of `employment_lakehouse.ml.unemployment_rate_change_3m` with the `champion` alias, and the scoring notebook wrote 33 forecasts for December 2026 to February 2027. The first fifteen, compared line by line, match the local run to two decimals: forecast, range and baseline. The backtest in the workspace gave a mean absolute error of 0.875 for ridge, 0.889 for gradient boosting, 1.034 for persistence and 1.216 for same change as last year.
 
 No forecast can be checked yet. The first, for December 2026, matures when Statistics Canada publishes that month in January 2027.
 
