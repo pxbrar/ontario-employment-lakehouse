@@ -122,6 +122,16 @@ Pipeline, then scoring, then monitoring, on the 16th of each month: the day afte
 
 On Free Edition, outbound network access is limited to a short list of trusted domains, so the monthly file from Statistics Canada is uploaded to the landing volume by hand. With network access, a first task would download it.
 
-## Planned, not built yet
+## 30. The R analysis is base R, and its report is generated
 
-- **Statistical analysis in R** on the site table.
+`analysis/site_outcomes.R` uses no packages, so it runs anywhere R does with nothing to install. It writes its own report, and each conclusion is guarded: if new data stopped supporting a sentence, the script would fail instead of printing it. A GitHub Actions job runs it on every push and fails if the report in the repository differs from what R produces. The main figures are recomputed in Python with a separately written regression, so two implementations have to agree.
+
+R does not run on Databricks Free Edition. The script reads a copy of `gold.site_performance` exported by the pipeline code; a test fails if the copy drifts from the pipeline, and R's regional table is checked against `gold.region_fiscal_year`.
+
+## 31. A regional factor is tested on regions
+
+Unemployment is measured for eleven economic regions, so 253 sites carry only eleven distinct values of it. A site-level regression treats them as 253 pieces of evidence and reports a p-value below 0.001 for an effect that eleven regions cannot support. The analysis reports that result beside a shuffle test that reassigns the eleven regional rates among the regions (p = 0.44), and draws its conclusion from the second.
+
+## 32. Sites are compared with limits that match the spread, and none is named
+
+Sites differ far more than binomial chance allows, so limits built on chance alone would flag a third of them. The analysis widens the limits by the dispersion actually seen, which leaves a short list for a closer look. It names no site: the published data says nothing about who each site serves, so a low rate is not evidence of poor performance.
