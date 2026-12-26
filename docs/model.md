@@ -106,7 +106,35 @@ By region, beside the survey's own standard error for the rate:
 - The training notebook always registers the best candidate in Unity Catalog. It becomes `champion` only if it beats persistence by at least 5% both with and without the pandemic years. Otherwise it is registered as `challenger` and the current champion stays.
 - The scoring notebook loads the model by the `champion` alias, never by version number, and refuses to run if there is no champion.
 - Forecasts are written to `ml.unemployment_forecast` and kept after the actual figure arrives, so every forecast can be scored against what happened.
+- There is no real-time endpoint. Eleven regions are forecast once a month, so the forecasts are scored in a batch and served from a table.
+
+## How it is watched
+
+`ml/03_monitor` runs after every scoring run. It writes `ml.forecast_accuracy` (every published forecast whose month has since been published, beside the actual rate and the no-change baseline) and adds a row to `ml.monitoring_runs` with one status and a sentence saying why.
+
+| Status | Meaning |
+|---|---|
+| `ok` | Over the last twelve target months the model beat no change and its ranges held |
+| `waiting` | No forecast has reached its target month yet |
+| `too_early` | Fewer than 66 forecasts checked: figures are reported, no verdict is given |
+| `review` | The model was no better than no change over the window, or fewer than 60% of actual rates fell inside the published ranges. Retrain; if the new model is not promoted, stop publishing |
+| `stale_data` | From the 15th of a month, the previous month should be loaded and is not |
+| `not_scored` | The newest month has no forecast from the current champion |
+
+The two review rules were replayed over the backtest before they were adopted, to see how often they would have spoken up:
+
+- **No better than no change over twelve target months:** 12 of 105 windows, all between April 2022 and March 2024. That is the stretch where the model's edge did disappear. With a six-month window the rule would have fired in 21 of 111, so a year is used to keep one poor season from raising a review.
+- **Fewer than 60% inside the range:** 20 of 105 windows, all between July 2020 and April 2022, while the pandemic was inside the window. This replay builds the ranges from the whole backtest, which flatters the rule a little.
+- **Today** (the twelve target months to November 2026) neither fires: the model is off by 0.67 points on average against 0.76 for no change.
+
+These are thresholds for a person to act on, not automation. Nothing is retrained or withdrawn without someone deciding to.
+
+## First run in Databricks
+
+On 26 December 2026 the training notebook registered ridge regression as version 1 of `employment_lakehouse.ml.unemployment_rate_change_3m` with the `champion` alias, and the scoring notebook wrote 33 forecasts for December 2026 to February 2027. The first fifteen, compared line by line, match the local run to two decimals: forecast, range and baseline.
+
+No forecast can be checked yet. The first, for December 2026, matures when Statistics Canada publishes that month in January 2027.
 
 ## Reproducing it
 
-`forecasting/model.py` holds the model code and `tests/test_forecasting.py` pins the results above. The same code runs in `ml/01_train_and_register` on Databricks, where the backtest is recorded in MLflow.
+`forecasting/model.py` holds the model code and `tests/test_forecasting.py` pins the results above. The same code runs in `ml/01_train_and_register` on Databricks, where the backtest is recorded in MLflow. `forecasting/monitoring.py` holds the checks, and `tests/test_monitoring.py` pins the replay figures.

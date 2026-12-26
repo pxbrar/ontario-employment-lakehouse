@@ -1,14 +1,5 @@
-"""Run the training and scoring notebooks outside Databricks.
-
-The notebook files are executed cell by cell, unchanged, with stand-ins for the
-things only Databricks has: `dbutils`, `display`, the Unity Catalog model
-registry (a local MLflow store) and Delta's MERGE (a small upsert written here).
-This catches a wrong column name, a type that will not convert or a misused
-MLflow call before the notebook is run in the workspace. It does not prove the
-Databricks behaviour itself.
-"""
+"""The training, scoring and monitoring notebooks, run locally by tests/local_notebooks.py."""
 import os
-import pathlib
 
 import pytest
 
@@ -16,100 +7,8 @@ os.environ.setdefault("MLFLOW_DISABLE_TELEMETRY", "true")
 os.environ.setdefault("DO_NOT_TRACK", "true")
 mlflow = pytest.importorskip("mlflow")
 
-from forecasting import tables, tracking  # noqa: E402
-
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-CATALOG = "spark_catalog"  # the local Spark catalog stands in for employment_lakehouse
-MODEL_NAME = f"{CATALOG}.ml.unemployment_rate_change_3m"
-
-
-class Widgets:
-    def __init__(self, values):
-        self.values = values
-
-    def text(self, name, default):
-        self.values.setdefault(name, default)
-
-    def get(self, name):
-        return self.values[name]
-
-
-class Dbutils:
-    def __init__(self, values):
-        self.widgets = Widgets(values)
-
-
-class LocalSpark:
-    """The real local session, except that MERGE is emulated as an upsert."""
-
-    def __init__(self, spark):
-        self._spark = spark
-
-    def __getattr__(self, name):
-        return getattr(self._spark, name)
-
-    def sql(self, statement, *args, **kwargs):
-        if not statement.strip().upper().startswith("MERGE INTO"):
-            return self._spark.sql(statement, *args, **kwargs)
-        target = statement.split()[2]
-        keys = ["geo_code", "origin_month", "model_version"]
-        existing = self._spark.read.table(target)
-        new = self._spark.read.table("new_forecasts").selectExpr(
-            *[f"CAST({f.name} AS {f.dataType.simpleString()}) AS {f.name}" for f in existing.schema.fields]
-        )
-        kept = existing.join(new.select(*keys), keys, "left_anti")
-        rows = kept.unionByName(new).select(*existing.columns).collect()
-        merged = self._spark.createDataFrame(rows, existing.schema)
-        merged.write.mode("overwrite").insertInto(target)
-        return None
-
-
-def run_notebook(path, spark, widgets):
-    source = (ROOT / path).read_text(encoding="utf-8")
-    assert source.startswith("# Databricks notebook source")
-    scope = {"spark": LocalSpark(spark), "dbutils": Dbutils(dict(widgets)), "display": lambda *_: None}
-    here = os.getcwd()
-    os.chdir(ROOT / "ml")  # a notebook runs from its own folder
-    try:
-        for cell in source.split("# COMMAND ----------"):
-            code = "\n".join(line for line in cell.splitlines() if not line.startswith("# MAGIC"))
-            exec(compile(code, str(path), "exec"), scope)
-    finally:
-        os.chdir(here)
-    return scope
-
-
-@pytest.fixture(scope="module")
-def registry(spark, tmp_path_factory, monkeypatch_module):
-    folder = tmp_path_factory.mktemp("mlflow_notebooks")
-    uri = f"sqlite:///{folder}/mlflow.db"
-    mlflow.set_tracking_uri(uri)
-    mlflow.set_registry_uri(uri)
-    # the notebook's experiment, created ahead of time so its artifacts land in
-    # the temporary folder and not in the repository
-    user = spark.sql("SELECT current_user()").first()[0]
-    mlflow.create_experiment(
-        f"/Users/{user}/employment_lakehouse_forecast", artifact_location=(folder / "artifacts").as_uri()
-    )
-    # the notebooks point MLflow at Unity Catalog; locally that call must do nothing
-    monkeypatch_module.setattr(mlflow, "set_registry_uri", lambda *_a, **_k: None)
-    return uri
-
-
-@pytest.fixture(scope="module")
-def monkeypatch_module():
-    from _pytest.monkeypatch import MonkeyPatch
-
-    patch = MonkeyPatch()
-    yield patch
-    patch.undo()
-
-
-@pytest.fixture(scope="module")
-def trained(spark, pipeline, registry):
-    for table in (tables.BACKTEST, tables.OFFSETS, tables.FORECAST):
-        spark.sql(f"DROP TABLE IF EXISTS {CATALOG}.ml.{table}")
-    return run_notebook("ml/01_train_and_register.py", spark, {"catalog": CATALOG, "first_test_year": "2017"})
+from forecasting import monitoring, tables, tracking  # noqa: E402
+from local_notebooks import CATALOG, MODEL_NAME, run_notebook  # noqa: E402
 
 
 def test_training_notebook_registers_a_champion(spark, trained):
@@ -164,3 +63,76 @@ def test_scoring_refuses_to_run_without_a_champion(spark, trained):
             run_notebook("ml/02_score.py", spark, {"catalog": CATALOG})
     finally:
         client.set_registered_model_alias(MODEL_NAME, tracking.CHAMPION, version)
+
+
+# ---------------------------------------------------------------- monitoring
+
+def monitor(spark, **widgets):
+    return run_notebook("ml/03_monitor.py", spark, {"catalog": CATALOG, **widgets})
+
+
+def test_monitoring_notebook_waits_until_a_forecast_matures(spark, trained):
+    run_notebook("ml/02_score.py", spark, {"catalog": CATALOG})
+    scope = monitor(spark, as_of="2026-12-26")
+    summary = scope["summary"]
+    assert summary["status"] == monitoring.WAITING and summary["forecasts_awaiting_actuals"] == 33
+    assert summary["champion_version"] == int(tracking.version_for(MODEL_NAME).version)
+
+    accuracy = spark.read.table(f"{CATALOG}.ml.{tables.ACCURACY}")
+    assert accuracy.count() == 0  # nothing to check yet, but the table is there with its columns
+    assert accuracy.columns == list(tables.TYPES[tables.ACCURACY])
+    assert dict(accuracy.dtypes)["inside_range"] == "boolean" and dict(accuracy.dtypes)["origin_month"] == "date"
+
+    runs = spark.read.table(f"{CATALOG}.ml.{tables.RUNS}")
+    assert runs.columns == list(tables.TYPES[tables.RUNS])
+    (row,) = runs.collect()
+    assert row.status == "waiting" and str(row.latest_data_month) == "2026-11-01" and str(row.next_target_month) == "2026-12-01"
+    assert row.mae_model is None and row.forecasts_checked == 0
+
+
+def test_monitoring_notebook_reports_late_data_and_can_fail_the_job(spark, trained):
+    scope = monitor(spark, as_of="2027-01-20")
+    assert scope["summary"]["status"] == monitoring.STALE_DATA
+    assert spark.read.table(f"{CATALOG}.ml.{tables.RUNS}").count() == 2  # a history: one row per run
+
+    with pytest.raises(RuntimeError, match="stale_data"):
+        monitor(spark, as_of="2027-01-20", fail_when_action_needed="true")
+    monitor(spark, as_of="2026-12-26", fail_when_action_needed="true")  # nothing to act on: no failure
+
+
+def test_monitoring_notebook_checks_forecasts_that_have_matured(spark, trained):
+    """Put a year of earlier forecasts in the forecast table, as if the job had been
+    running since September 2025, and check them against the published figures.
+    The forecasts are the backtest's, so each was made without seeing its outcome."""
+    version = int(tracking.version_for(MODEL_NAME).version)
+    forecast_table = f"{CATALOG}.ml.{tables.FORECAST}"
+    spark.sql(
+        f"""
+        INSERT INTO {forecast_table}
+        SELECT b.geo_code, b.geo_name, b.ref_month, b.target_month, b.unemployment_rate,
+               ROUND(b.forecast_ridge - b.unemployment_rate, 2), ROUND(b.forecast_ridge, 2),
+               ROUND(b.forecast_ridge + o.lower_offset, 2), ROUND(b.forecast_ridge + o.upper_offset, 2),
+               b.unemployment_rate, CAST({version} AS INT), TIMESTAMP '2025-10-15 12:00:00'
+        FROM {CATALOG}.ml.{tables.BACKTEST} b
+        JOIN {CATALOG}.ml.{tables.OFFSETS} o ON o.geo_code = b.geo_code AND o.model_version = {version}
+        WHERE b.ref_month >= DATE '2025-06-01'
+        """
+    )
+    try:
+        summary = monitor(spark, as_of="2026-12-26")["summary"]
+        assert summary["status"] == monitoring.OK
+        assert summary["forecasts_checked"] == 15 * 11  # origins June 2025 to August 2026
+        assert summary["window_forecasts"] == 132 and str(summary["window_first_target_month"].date()) == "2025-12-01"
+        assert summary["mae_model"] == pytest.approx(0.667, abs=0.01)
+        assert summary["mae_persistence"] == pytest.approx(0.759, abs=0.01)
+        assert 0.7 < summary["share_inside_range"] < 0.95
+
+        accuracy = spark.read.table(f"{CATALOG}.ml.{tables.ACCURACY}")
+        assert accuracy.count() == 15 * 11
+        assert accuracy.where("ROUND(error - (forecast_rate - actual_rate), 2) <> 0").count() == 0
+        latest = spark.read.table(f"{CATALOG}.ml.{tables.RUNS}").orderBy("checked_at", ascending=False).first()
+        assert latest.status == "ok" and latest.window_forecasts == 132 and "better" in latest.status_reason
+    finally:
+        # leave the forecast table as scoring wrote it
+        kept = spark.read.table(forecast_table).where("target_month > DATE '2026-11-01'").collect()
+        spark.createDataFrame(kept, spark.read.table(forecast_table).schema).write.mode("overwrite").insertInto(forecast_table)

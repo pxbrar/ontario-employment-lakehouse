@@ -1,0 +1,1895 @@
+{
+  "datasets": [
+    {
+      "name": "es_totals",
+      "displayName": "Employment Service totals",
+      "queryLines": [
+        "SELECT\n",
+        "  COUNT(*) AS sites,\n",
+        "  SUM(assisted_clients) AS assisted_clients,\n",
+        "  SUM(employed_at_exit) AS employed_at_exit,\n",
+        "  ROUND(SUM(approved_expenditure) / 1000000, 1) AS approved_expenditure_millions\n",
+        "FROM employment_lakehouse.gold.site_performance\n"
+      ]
+    },
+    {
+      "name": "cost_per_client",
+      "displayName": "Cost per assisted client by catchment area",
+      "queryLines": [
+        "SELECT\n",
+        "  catchment_area,\n",
+        "  est_phase,\n",
+        "  COUNT(*) AS num_sites,\n",
+        "  SUM(assisted_clients) AS total_assisted_clients,\n",
+        "  SUM(approved_expenditure) / SUM(assisted_clients) AS cost_per_assisted_client\n",
+        "FROM employment_lakehouse.gold.site_performance\n",
+        "WHERE approved_expenditure IS NOT NULL\n",
+        "  AND assisted_clients IS NOT NULL\n",
+        "GROUP BY catchment_area, est_phase\n",
+        "ORDER BY cost_per_assisted_client\n"
+      ]
+    },
+    {
+      "name": "es_by_catchment",
+      "displayName": "Employed at exit by catchment area",
+      "queryLines": [
+        "SELECT\n",
+        "  catchment_area,\n",
+        "  est_phase,\n",
+        "  COUNT(*) AS sites,\n",
+        "  SUM(assisted_clients) AS assisted_clients,\n",
+        "  ROUND(\n",
+        "    100 * try_divide(\n",
+        "      SUM(CASE WHEN assisted_clients IS NOT NULL THEN employed_at_exit END),\n",
+        "      SUM(CASE WHEN employed_at_exit IS NOT NULL THEN assisted_clients END)\n",
+        "    ),\n",
+        "    1\n",
+        "  ) AS employed_at_exit_percent\n",
+        "FROM employment_lakehouse.gold.site_performance\n",
+        "GROUP BY catchment_area, est_phase\n",
+        "ORDER BY catchment_area\n"
+      ]
+    },
+    {
+      "name": "es_sites",
+      "displayName": "Service delivery sites",
+      "queryLines": [
+        "SELECT\n",
+        "  site_name,\n",
+        "  provider_name,\n",
+        "  catchment_area,\n",
+        "  est_phase,\n",
+        "  assisted_clients,\n",
+        "  ROUND(100 * employment_rate_at_exit, 1) AS employed_at_exit_percent,\n",
+        "  ROUND(100 * employment_rate_at_3_months, 1) AS employed_at_3_months_percent,\n",
+        "  CAST(ROUND(cost_per_assisted_client) AS INT) AS cost_per_assisted_client,\n",
+        "  implied_client_target,\n",
+        "  CAST(ROUND(100 * implied_target_attainment) AS INT) AS implied_target_attainment_percent\n",
+        "FROM employment_lakehouse.gold.site_performance\n",
+        "ORDER BY assisted_clients DESC NULLS LAST, site_name\n"
+      ]
+    },
+    {
+      "name": "region_rates",
+      "displayName": "Unemployment rate by region",
+      "queryLines": [
+        "SELECT\n",
+        "  ref_month,\n",
+        "  geo_name AS region,\n",
+        "  unemployment_rate\n",
+        "FROM employment_lakehouse.gold.region_month\n",
+        "WHERE geo_level = 'economic_region'\n",
+        "  AND ref_month > add_months((SELECT MAX(ref_month) FROM employment_lakehouse.gold.region_month), -60)\n",
+        "ORDER BY ref_month, region\n"
+      ]
+    },
+    {
+      "name": "newest_forecast",
+      "displayName": "Newest forecast by region",
+      "queryLines": [
+        "WITH published AS (\n",
+        "  SELECT\n",
+        "    *,\n",
+        "    ROW_NUMBER() OVER (PARTITION BY geo_code, origin_month ORDER BY scored_at DESC) AS newest\n",
+        "  FROM employment_lakehouse.ml.unemployment_forecast\n",
+        ")\n",
+        "SELECT\n",
+        "  geo_name AS region,\n",
+        "  date_format(origin_month, 'yyyy-MM') AS made_from,\n",
+        "  date_format(target_month, 'yyyy-MM') AS forecast_for,\n",
+        "  forecast_change\n",
+        "FROM published\n",
+        "WHERE newest = 1\n",
+        "  AND origin_month = (SELECT MAX(origin_month) FROM employment_lakehouse.ml.unemployment_forecast)\n",
+        "ORDER BY region\n"
+      ]
+    },
+    {
+      "name": "forecasts",
+      "displayName": "Forecasts not yet published",
+      "queryLines": [
+        "WITH published AS (\n",
+        "  SELECT\n",
+        "    *,\n",
+        "    ROW_NUMBER() OVER (PARTITION BY geo_code, origin_month ORDER BY scored_at DESC) AS newest\n",
+        "  FROM employment_lakehouse.ml.unemployment_forecast\n",
+        ")\n",
+        "SELECT\n",
+        "  geo_name AS region,\n",
+        "  date_format(origin_month, 'yyyy-MM') AS made_from,\n",
+        "  date_format(target_month, 'yyyy-MM') AS forecast_for,\n",
+        "  rate_at_origin,\n",
+        "  forecast_rate,\n",
+        "  forecast_low,\n",
+        "  forecast_high,\n",
+        "  forecast_change,\n",
+        "  model_version\n",
+        "FROM published\n",
+        "WHERE newest = 1\n",
+        "  AND target_month > (SELECT MAX(ref_month) FROM employment_lakehouse.gold.region_month)\n",
+        "ORDER BY forecast_for, region\n"
+      ]
+    },
+    {
+      "name": "monitoring_latest",
+      "displayName": "Latest monitoring run",
+      "queryLines": [
+        "SELECT\n",
+        "  status,\n",
+        "  status_reason,\n",
+        "  date_format(checked_at, 'yyyy-MM-dd HH:mm') AS checked_at_utc,\n",
+        "  date_format(latest_data_month, 'yyyy-MM') AS latest_data_month,\n",
+        "  champion_version,\n",
+        "  forecasts_awaiting_actuals,\n",
+        "  forecasts_checked,\n",
+        "  ROUND(mae_model, 2) AS mae_model,\n",
+        "  ROUND(mae_persistence, 2) AS mae_no_change,\n",
+        "  ROUND(share_inside_range, 2) AS share_inside_range\n",
+        "FROM employment_lakehouse.ml.monitoring_runs\n",
+        "ORDER BY checked_at DESC\n",
+        "LIMIT 1\n"
+      ]
+    },
+    {
+      "name": "backtest_by_year",
+      "displayName": "Backtest error by year",
+      "queryLines": [
+        "SELECT make_date(CAST(fold_year AS INT), 1, 1) AS year, 'Ridge regression' AS method,\n",
+        "       AVG(ABS(forecast_ridge - actual_rate)) AS mean_absolute_error\n",
+        "FROM employment_lakehouse.ml.forecast_backtest\n",
+        "GROUP BY fold_year\n",
+        "UNION ALL\n",
+        "SELECT make_date(CAST(fold_year AS INT), 1, 1), 'Gradient boosting',\n",
+        "       AVG(ABS(forecast_gradient_boosting - actual_rate))\n",
+        "FROM employment_lakehouse.ml.forecast_backtest\n",
+        "GROUP BY fold_year\n",
+        "UNION ALL\n",
+        "SELECT make_date(CAST(fold_year AS INT), 1, 1), 'No change (baseline)',\n",
+        "       AVG(ABS(forecast_persistence - actual_rate))\n",
+        "FROM employment_lakehouse.ml.forecast_backtest\n",
+        "GROUP BY fold_year\n",
+        "UNION ALL\n",
+        "SELECT make_date(CAST(fold_year AS INT), 1, 1), 'Same change as last year (baseline)',\n",
+        "       AVG(ABS(forecast_same_change_as_last_year - actual_rate))\n",
+        "FROM employment_lakehouse.ml.forecast_backtest\n",
+        "GROUP BY fold_year\n"
+      ]
+    },
+    {
+      "name": "accuracy_by_region",
+      "displayName": "Checked forecasts by region",
+      "queryLines": [
+        "WITH published AS (\n",
+        "  SELECT\n",
+        "    *,\n",
+        "    ROW_NUMBER() OVER (PARTITION BY geo_code, origin_month ORDER BY scored_at DESC) AS newest\n",
+        "  FROM employment_lakehouse.ml.forecast_accuracy\n",
+        ")\n",
+        "SELECT\n",
+        "  geo_name AS region,\n",
+        "  COUNT(*) AS forecasts_checked,\n",
+        "  ROUND(AVG(absolute_error), 2) AS mae_model,\n",
+        "  ROUND(AVG(persistence_absolute_error), 2) AS mae_no_change,\n",
+        "  ROUND(AVG(error), 2) AS bias,\n",
+        "  ROUND(AVG(CAST(inside_range AS INT)), 2) AS share_inside_range\n",
+        "FROM published\n",
+        "WHERE newest = 1\n",
+        "GROUP BY geo_name\n",
+        "ORDER BY region\n"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "employment-service",
+      "displayName": "Employment Service 2022-23",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "es-intro",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Employment Service, 2022-23\n",
+                "\n",
+                "Results the ministry publishes for each of 258 service delivery sites, joined to its financial records. Counts are closed service plans, and counts of 5 or less are suppressed at source, so totals are sums of what was published.\n",
+                "\n",
+                "**Compare cost within a rollout phase, not across.** York, Halton and Stratford-Bruce Peninsula moved to the new employment services model during the year, and their financial records appear to cover only part of it.\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "es-assisted-clients",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "es_totals",
+                  "fields": [
+                    {
+                      "name": "assisted_clients",
+                      "expression": "`assisted_clients`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "assisted_clients",
+                  "displayName": "Assisted clients"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Assisted clients",
+                "showDescription": true,
+                "description": "Closed service plans"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "es-employed-at-exit",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "es_totals",
+                  "fields": [
+                    {
+                      "name": "employed_at_exit",
+                      "expression": "`employed_at_exit`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "employed_at_exit",
+                  "displayName": "Employed at exit"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Employed at exit",
+                "showDescription": true,
+                "description": "When the plan closed"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "es-approved-expenditure",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "es_totals",
+                  "fields": [
+                    {
+                      "name": "approved_expenditure_millions",
+                      "expression": "`approved_expenditure_millions`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "approved_expenditure_millions",
+                  "displayName": "Approved expenditure ($ millions)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Approved expenditure ($ millions)",
+                "showDescription": true,
+                "description": "Across all budget lines"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "es-cost-per-client",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cost_per_client",
+                  "fields": [
+                    {
+                      "name": "catchment_area",
+                      "expression": "`catchment_area`"
+                    },
+                    {
+                      "name": "est_phase",
+                      "expression": "`est_phase`"
+                    },
+                    {
+                      "name": "sum(cost_per_assisted_client)",
+                      "expression": "SUM(`cost_per_assisted_client`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "catchment_area",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Catchment area"
+                },
+                "y": {
+                  "fieldName": "sum(cost_per_assisted_client)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Dollars"
+                },
+                "color": {
+                  "fieldName": "est_phase",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Rollout phase"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Cost per assisted client",
+                "showDescription": true,
+                "description": "Approved expenditure over assisted clients, sites with both"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 3,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "es-employed-at-exit-rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "es_by_catchment",
+                  "fields": [
+                    {
+                      "name": "catchment_area",
+                      "expression": "`catchment_area`"
+                    },
+                    {
+                      "name": "est_phase",
+                      "expression": "`est_phase`"
+                    },
+                    {
+                      "name": "sum(employed_at_exit_percent)",
+                      "expression": "SUM(`employed_at_exit_percent`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "catchment_area",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Catchment area"
+                },
+                "y": {
+                  "fieldName": "sum(employed_at_exit_percent)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Percent of assisted clients"
+                },
+                "color": {
+                  "fieldName": "est_phase",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Rollout phase"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Employed at exit",
+                "showDescription": true,
+                "description": "Sites where both counts were published"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 5,
+            "width": 3,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "es-sites",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "es_sites",
+                  "fields": [
+                    {
+                      "name": "site_name",
+                      "expression": "`site_name`"
+                    },
+                    {
+                      "name": "provider_name",
+                      "expression": "`provider_name`"
+                    },
+                    {
+                      "name": "catchment_area",
+                      "expression": "`catchment_area`"
+                    },
+                    {
+                      "name": "est_phase",
+                      "expression": "`est_phase`"
+                    },
+                    {
+                      "name": "assisted_clients",
+                      "expression": "`assisted_clients`"
+                    },
+                    {
+                      "name": "employed_at_exit_percent",
+                      "expression": "`employed_at_exit_percent`"
+                    },
+                    {
+                      "name": "employed_at_3_months_percent",
+                      "expression": "`employed_at_3_months_percent`"
+                    },
+                    {
+                      "name": "cost_per_assisted_client",
+                      "expression": "`cost_per_assisted_client`"
+                    },
+                    {
+                      "name": "implied_client_target",
+                      "expression": "`implied_client_target`"
+                    },
+                    {
+                      "name": "implied_target_attainment_percent",
+                      "expression": "`implied_target_attainment_percent`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "site_name",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100000,
+                    "title": "Site",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "provider_name",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100001,
+                    "title": "Service provider",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "catchment_area",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100002,
+                    "title": "Catchment area",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "est_phase",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100003,
+                    "title": "Rollout phase",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "assisted_clients",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100004,
+                    "title": "Assisted clients",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0"
+                  },
+                  {
+                    "fieldName": "employed_at_exit_percent",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100005,
+                    "title": "Employed at exit (%)",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0.0"
+                  },
+                  {
+                    "fieldName": "employed_at_3_months_percent",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100006,
+                    "title": "Employed at 3 months (%)",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0.0"
+                  },
+                  {
+                    "fieldName": "cost_per_assisted_client",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100007,
+                    "title": "Cost per client ($)",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0"
+                  },
+                  {
+                    "fieldName": "implied_client_target",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100008,
+                    "title": "Implied target",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0"
+                  },
+                  {
+                    "fieldName": "implied_target_attainment_percent",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100009,
+                    "title": "Implied target reached (%)",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0"
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Service delivery sites",
+                "showDescription": true,
+                "description": "Blank means suppressed or not published. The implied target is worked back from the funding allocation; it is not the contracted target."
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 9
+          }
+        }
+      ]
+    },
+    {
+      "name": "labour-market",
+      "displayName": "Labour market and forecast",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "lm-intro",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Regional labour market and forecast\n",
+                "\n",
+                "Unemployment rate for Ontario's 11 economic regions from Statistics Canada table 14-10-0462-01: a three-month moving average, not seasonally adjusted, so it rises and falls with the seasons.\n",
+                "\n",
+                "The forecast is for three months after the latest published month. Each range is where the actual rate landed about 80% of the time when the model was tested on past years.\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "lm-unemployment-rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "region_rates",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "monthly(ref_month)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `ref_month`)"
+                    },
+                    {
+                      "name": "avg(unemployment_rate)",
+                      "expression": "AVG(`unemployment_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(ref_month)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Month"
+                },
+                "y": {
+                  "fieldName": "avg(unemployment_rate)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Percent"
+                },
+                "color": {
+                  "fieldName": "region",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Economic region"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Unemployment rate by economic region",
+                "showDescription": true,
+                "description": "Last five years of published months"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "lm-forecast-change",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "newest_forecast",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "sum(forecast_change)",
+                      "expression": "SUM(`forecast_change`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "region",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Economic region"
+                },
+                "y": {
+                  "fieldName": "sum(forecast_change)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Percentage points"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Forecast change in the unemployment rate over the next three months",
+                "showDescription": true,
+                "description": "From the latest published month. Above zero means a higher rate is forecast."
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "lm-forecasts",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "forecasts",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "made_from",
+                      "expression": "`made_from`"
+                    },
+                    {
+                      "name": "forecast_for",
+                      "expression": "`forecast_for`"
+                    },
+                    {
+                      "name": "rate_at_origin",
+                      "expression": "`rate_at_origin`"
+                    },
+                    {
+                      "name": "forecast_rate",
+                      "expression": "`forecast_rate`"
+                    },
+                    {
+                      "name": "forecast_low",
+                      "expression": "`forecast_low`"
+                    },
+                    {
+                      "name": "forecast_high",
+                      "expression": "`forecast_high`"
+                    },
+                    {
+                      "name": "forecast_change",
+                      "expression": "`forecast_change`"
+                    },
+                    {
+                      "name": "model_version",
+                      "expression": "`model_version`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "region",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100000,
+                    "title": "Economic region",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "made_from",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100001,
+                    "title": "Made from",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "forecast_for",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100002,
+                    "title": "Forecast for",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "rate_at_origin",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100003,
+                    "title": "Rate when made (%)",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0.0"
+                  },
+                  {
+                    "fieldName": "forecast_rate",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100004,
+                    "title": "Forecast (%)",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0.00"
+                  },
+                  {
+                    "fieldName": "forecast_low",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100005,
+                    "title": "Range, low (%)",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0.00"
+                  },
+                  {
+                    "fieldName": "forecast_high",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100006,
+                    "title": "Range, high (%)",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0.00"
+                  },
+                  {
+                    "fieldName": "forecast_change",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100007,
+                    "title": "Change (points)",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0.00"
+                  },
+                  {
+                    "fieldName": "model_version",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100008,
+                    "title": "Model version",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0"
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Forecasts waiting for their actual figure"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 6,
+            "height": 9
+          }
+        }
+      ]
+    },
+    {
+      "name": "forecast-quality",
+      "displayName": "Forecast quality",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "fq-intro",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Is the forecast still worth publishing?\n",
+                "\n",
+                "The model has to beat the simplest forecast there is: the rate stays where it is. The monitoring run checks every forecast once its month is published and gives one status with the reason for it. It asks for a review when the model has been no better than no change over the last twelve target months, or when fewer than 60% of actual rates fell inside the published ranges.\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "fq-status",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "monitoring_latest",
+                  "fields": [
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "status_reason",
+                      "expression": "`status_reason`"
+                    },
+                    {
+                      "name": "checked_at_utc",
+                      "expression": "`checked_at_utc`"
+                    },
+                    {
+                      "name": "latest_data_month",
+                      "expression": "`latest_data_month`"
+                    },
+                    {
+                      "name": "champion_version",
+                      "expression": "`champion_version`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "status",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100000,
+                    "title": "Status",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "status_reason",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100001,
+                    "title": "Why",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "checked_at_utc",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100002,
+                    "title": "Checked (UTC)",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "latest_data_month",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100003,
+                    "title": "Data runs to",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "champion_version",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100004,
+                    "title": "Champion version",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0"
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Latest monitoring run"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "fq-awaiting",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "monitoring_latest",
+                  "fields": [
+                    {
+                      "name": "forecasts_awaiting_actuals",
+                      "expression": "`forecasts_awaiting_actuals`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "forecasts_awaiting_actuals",
+                  "displayName": "Forecasts waiting for their actual figure"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Forecasts waiting for their actual figure"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "fq-checked",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "monitoring_latest",
+                  "fields": [
+                    {
+                      "name": "forecasts_checked",
+                      "expression": "`forecasts_checked`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "forecasts_checked",
+                  "displayName": "Forecasts checked so far"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Forecasts checked so far"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 6,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "fq-backtest-by-year",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "backtest_by_year",
+                  "fields": [
+                    {
+                      "name": "method",
+                      "expression": "`method`"
+                    },
+                    {
+                      "name": "yearly(year)",
+                      "expression": "DATE_TRUNC(\"YEAR\", `year`)"
+                    },
+                    {
+                      "name": "avg(mean_absolute_error)",
+                      "expression": "AVG(`mean_absolute_error`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "yearly(year)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Year the forecasts were made"
+                },
+                "y": {
+                  "fieldName": "avg(mean_absolute_error)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Percentage points"
+                },
+                "color": {
+                  "fieldName": "method",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Method"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Average miss by year in the backtest",
+                "showDescription": true,
+                "description": "Each year forecast by a model trained only on what had been published before it. Lower is better."
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "fq-accuracy-by-region",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "accuracy_by_region",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "forecasts_checked",
+                      "expression": "`forecasts_checked`"
+                    },
+                    {
+                      "name": "mae_model",
+                      "expression": "`mae_model`"
+                    },
+                    {
+                      "name": "mae_no_change",
+                      "expression": "`mae_no_change`"
+                    },
+                    {
+                      "name": "bias",
+                      "expression": "`bias`"
+                    },
+                    {
+                      "name": "share_inside_range",
+                      "expression": "`share_inside_range`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "region",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100000,
+                    "title": "Economic region",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "forecasts_checked",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100001,
+                    "title": "Forecasts checked",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0"
+                  },
+                  {
+                    "fieldName": "mae_model",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100002,
+                    "title": "Average miss, model",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0.00"
+                  },
+                  {
+                    "fieldName": "mae_no_change",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100003,
+                    "title": "Average miss, no change",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0.00"
+                  },
+                  {
+                    "fieldName": "bias",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100004,
+                    "title": "Bias",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0.00"
+                  },
+                  {
+                    "fieldName": "share_inside_range",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100005,
+                    "title": "Share inside range",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0.00"
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Published forecasts checked against the actual rate, by region",
+                "showDescription": true,
+                "description": "Empty until the first forecast month is published."
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ]
+    }
+  ]
+}

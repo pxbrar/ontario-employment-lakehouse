@@ -9,26 +9,6 @@ from utilities import gold
 from forecasting import model as fm
 
 
-@pytest.fixture(scope="session")
-def feature_rows(spark, pipeline):
-    return spark.read.table("gold.region_month_features").toPandas()
-
-
-@pytest.fixture(scope="session")
-def actuals(spark, pipeline):
-    return spark.read.table("gold.region_month").where("geo_level = 'economic_region'").toPandas()
-
-
-@pytest.fixture(scope="session")
-def frame(feature_rows, actuals):
-    return fm.training_frame(feature_rows, actuals)
-
-
-@pytest.fixture(scope="session")
-def results(frame):
-    return fm.backtest(frame, 2017, 2026)
-
-
 # ---------------------------------------------------------------- the feature table
 
 def test_feature_table_is_keyed_on_region_and_month(spark, pipeline):

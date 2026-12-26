@@ -10,8 +10,8 @@ The goal is a pipeline someone could run in production: files land, each layer h
 |---|---|---|
 | 1 | Bronze and silver: ingestion, cleaning and data-quality rules | Running in Databricks Free Edition. First full run on 26 December 2026: eight tables, no errors, and the rules flagged the same three defects as the local tests. |
 | 2 | Gold: site performance, regional series, regional roll-up and a data dictionary that is also the column comments in Unity Catalog | Running in Databricks. Run on 26 December 2026: twelve tables, no errors, row counts and rule results as the local tests predict. |
-| 3 | Regional unemployment forecast: feature table, backtest, MLflow tracking, Unity Catalog registration, batch scoring | Code written and tested locally, including the notebooks. Not yet run in Databricks. |
-| 4 | Scoring, forecast monitoring, dashboard, scheduled job | Planned |
+| 3 | Regional unemployment forecast: feature table, backtest, MLflow tracking, Unity Catalog registration, batch scoring | Running in Databricks. Run on 26 December 2026: thirteen tables, no errors; the model registered as version 1 with the `champion` alias; 33 forecasts written, matching the local run to two decimals. |
+| 4 | Forecast monitoring, dashboard, one scheduled job | Code written and tested locally, including the monitoring notebook and every dashboard query. Not yet run in Databricks. |
 | 5 | Statistical analysis in R | Planned |
 
 ## How the data flows
@@ -34,6 +34,11 @@ flowchart LR
   G2 --> G4[gold.region_month_features]
   G4 --> M[forecast model<br/>MLflow, Unity Catalog]
   M --> F[ml.unemployment_forecast]
+  F --> C[monitoring<br/>ml.forecast_accuracy, ml.monitoring_runs]
+  G2 --> C
+  G1 --> D[dashboard]
+  F --> D
+  C --> D
 ```
 
 | Table | One row per | Rows |
@@ -49,6 +54,16 @@ flowchart LR
 | `gold.data_dictionary` | column of a silver or gold table | 157 |
 
 Across the thirteen tables there are 55 data-quality rules.
+
+The notebooks write five more tables to the `ml` schema, each with table and column comments:
+
+| Table | One row per |
+|---|---|
+| `ml.forecast_backtest` | region and origin month in the backtest, with every method's forecast and the actual rate (1,276 rows) |
+| `ml.forecast_interval_offsets` | model version and region: the offsets that turn a forecast into a range |
+| `ml.unemployment_forecast` | region, origin month and model version: the published forecasts (33 rows so far) |
+| `ml.forecast_accuracy` | published forecast whose month has since been published |
+| `ml.monitoring_runs` | monitoring run, with a status and the reason for it |
 
 ## First run in Databricks
 
@@ -87,6 +102,24 @@ Three things this run shows:
 - Three silver tables report "No change" and were not recomputed. `es_site` was rebuilt because its definition changed (it gained `est_phase`).
 - The four gold tables match the local tests: 258 sites, 2,268 region-months (shown as 2.3K), 11 regions and 139 dictionary rows, with every gold rule met.
 
+## Third run: the feature table, the model and the first forecasts
+
+![Pipeline graph with thirteen tables: the feature table follows gold.region_month](docs/screenshots/pipeline-graph-features.png)
+
+![Tables panel after the third run: ten of the thirteen tables in view, all succeeded](docs/screenshots/pipeline-tables-features.png)
+
+- `gold.region_month_features` was built with its primary key: 1,947 rows (shown as 1.9K), all five rules met.
+- `gold.data_dictionary` grew to 157 rows, because the feature table's columns are documented like every other table's.
+- The tables that had not changed were skipped again ("No change").
+
+The training notebook then registered the model in Unity Catalog, and the scoring notebook wrote 33 forecasts: 11 regions, for December 2026, January 2027 and February 2027.
+
+![Scoring output: one forecast per region and origin month](docs/screenshots/forecast-output-regions.png)
+
+![The same rows scrolled right: forecast, range and the no-change baseline](docs/screenshots/forecast-output-values.png)
+
+The fifteen forecasts in view match the local run to two decimals, which is the check that the model trained in the workspace is the model the tests describe.
+
 ## A finding that changes how the cost figures are read
 
 Cost per assisted client in York, Halton and Stratford-Bruce Peninsula comes to about $400 to $475, against $1,600 to $3,200 everywhere else. Those three areas were in the first phase of Ontario's move to a new employment services model, with their new service system managers selected in April 2022, so the ministry's financial records for 2022-23 appear to cover only part of the year there. Every site carries its rollout phase (`est_phase`) so comparisons can be made within a phase. See [docs/data-profile.md](docs/data-profile.md).
@@ -96,6 +129,20 @@ Cost per assisted client in York, Halton and Stratford-Bruce Peninsula comes to 
 A model forecasts each region's unemployment rate three months ahead. Over ten years of forecasts made the way they would have been at the time, it is 15% better than assuming the rate stays where it is (mean absolute error 0.875 against 1.034 percentage points). In three of those ten years it was no better, and it runs high in the north. The full account, including what it cannot do, is in [docs/model.md](docs/model.md).
 
 The model is only promoted if it beats that baseline by a set margin, and the scoring notebook loads it by alias, so a better version replaces it without a code change.
+
+## Watching the forecast
+
+A forecast is only useful while it keeps beating the simplest alternative. After each scoring run, a monitoring notebook compares every forecast whose month has since been published with the actual rate, and reports one status with the reason: `ok`, `waiting`, `too_early`, `review`, `stale_data` or `not_scored`.
+
+It asks for a review when the model has been no better than assuming no change over the last twelve target months, or when fewer than 60% of actual rates fell inside the published ranges. Both rules were replayed over the ten-year backtest before being adopted. The first would have spoken up in 12 of 105 windows, all in 2022 to early 2024, which is when the model's edge did disappear. Today neither fires.
+
+Nothing has matured yet: the first forecasts are for December 2026, so the status is `waiting` until that month is published.
+
+## The dashboard and the job
+
+`dashboards/employment_lakehouse.lvdash.json` is an AI/BI dashboard with three pages: the Employment Service results by site and catchment area, the regional labour market with the forecasts, and forecast quality with the monitoring status. It is generated from SQL files that the tests run, so a renamed column fails a test before it breaks a chart.
+
+One job is meant to run the three steps in order, monthly: the pipeline, then scoring, then monitoring.
 
 ## What the rules catch today
 
@@ -115,8 +162,9 @@ Suppressed counts stay suppressed. The ministry hides counts of 5 or less; silve
 employment_lakehouse_pipeline/   the pipeline root folder, named after the pipeline
   transformations/   bronze.py, silver.py, gold.py: tables, inputs and rules (Lakeflow pipeline source)
   utilities/         the logic, as plain functions; rules.py; reference.py; dictionary.py
-forecasting/         the forecast model, MLflow tracking and table documentation, as plain Python
-ml/                  notebooks: train and register, score
+forecasting/         the forecast model, MLflow tracking, monitoring checks and table documentation, as plain Python
+ml/                  notebooks: train and register, score, monitor
+dashboards/          dashboard datasets as SQL, the script that builds the dashboard file, and the file
 setup/               notebook that creates the schemas, volume and folders
 sql/                 validation queries run in the Databricks SQL editor
 tests/               unit tests, and runners that execute the pipeline files and the notebooks locally
@@ -133,15 +181,17 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-The tests run the real pipeline files and the real notebooks end to end on the published data, with local stand-ins for Auto Loader, Unity Catalog and the model registry, and compare the results with figures worked out separately. They cannot check Databricks' own behaviour (Auto Loader's file tracking, rescue mode, how expectations are applied, the Unity Catalog registry); that is checked by running in the workspace.
+The tests run the real pipeline files, the real notebooks and every dashboard query end to end on the published data, with local stand-ins for Auto Loader, Unity Catalog and the model registry, and compare the results with figures worked out separately. They cannot check Databricks' own behaviour (Auto Loader's file tracking, rescue mode, how expectations are applied, the Unity Catalog registry, how a dashboard is drawn); that is checked by running in the workspace.
 
 ## Run it in Databricks
 
 Free Edition is enough. Create a catalog named `employment_lakehouse`, clone this repository as a Git folder, run `setup/00_create_schemas_and_volume`, upload the files, then create an ETL pipeline named `employment_lakehouse_pipeline` with `employment_lakehouse_pipeline/` as its root folder, `employment_lakehouse_pipeline/transformations` as its source code path and `employment_lakehouse` as its default catalog.
 
+After the pipeline has run, run the notebooks in `ml/` in order on serverless compute: `01_train_and_register`, `02_score`, `03_monitor`. The dashboard in `dashboards/` opens from the Git folder once those have written their tables.
+
 ## How it was built
 
-I planned this project with an AI coding assistant (Claude) and approved the design and each change to it. The pipeline code, rules and tests were written by the assistant. I set up the Databricks workspace (catalog, schemas and landing volume), loaded the source files, configured the pipeline against this repository, ran it, and checked the results with the queries in `sql/`.
+I planned this project with an AI coding assistant (Claude) and approved the design and each change to it. The pipeline code, rules and tests were written by the assistant. I set up the Databricks workspace (catalog, schemas and landing volume), loaded the source files, configured the pipeline against this repository, ran it and the notebooks, and checked the results with the queries in `sql/`.
 
 ## Sources
 

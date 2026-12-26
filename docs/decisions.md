@@ -92,8 +92,36 @@ Each region's range is the 10th to 90th percentile of how far actual rates lande
 
 `gold.region_month_features` declares a primary key on region and month, with month as the time-series column. In Unity Catalog that makes it a feature table, and the key is checked locally as well: complete and unique.
 
+## 23. Forecasts are served from a table, not an endpoint
+
+Eleven regions are forecast once a month. A batch job writes them to `ml.unemployment_forecast` and the dashboard reads the table. A model serving endpoint would add a running service, and cost, to answer a question that changes twelve times a year.
+
+## 24. Monitoring gives one status and a sentence, and the rules were tested on history first
+
+The monitoring run compares every matured forecast with the published rate and with the no-change baseline, then reports one of six statuses with the reason. The two rules that ask for a review (no better than no change over twelve target months; fewer than 60% of actual rates inside the ranges) were replayed over the ten-year backtest before being adopted. The first would have fired in 12 of 105 windows, all in 2022 to early 2024 when the model's edge had gone; the second only while the pandemic was in the window. A six-month window fired almost twice as often and was rejected. See the model card.
+
+## 25. Monitoring asks a person; it does not retrain
+
+A `review` status means someone should retrain and look at the result. The promotion rule (decision 19) already stops a weak model from becoming champion, so the two together are the control: a rule to raise the question, a rule to accept the answer, and a person in between.
+
+## 26. The accuracy table is rebuilt on every run; the run table is a history
+
+`ml.forecast_accuracy` is derived entirely from the forecasts and the published figures, so it is rebuilt each time and picks up Statistics Canada's revisions. `ml.monitoring_runs` gains one row per run, so the status can be followed over time.
+
+## 27. "Late" is judged against the publication calendar
+
+Statistics Canada releases a month's Labour Force Survey early in the following month. From the 15th, the monitoring run expects the previous month to be loaded and reports `stale_data` if it is not. A scheduled run is what makes this work: a job that only ran when a file arrived could never notice that one had not.
+
+## 28. The dashboard is code
+
+Each dashboard dataset is a SQL file, the layout is a list in `dashboards/build_dashboard.py`, and the file Databricks reads is generated from the two. A test runs every query on the tables the local pipeline builds, checks that each chart only uses columns its query returns, and fails if the generated file is out of date. One chart is built directly on a query in `sql/` that was written and run by hand in the workspace.
+
+## 29. One job, three tasks, monthly
+
+Pipeline, then scoring, then monitoring, on the 16th of each month: the day after the previous month is expected. Training is not in the job. Retraining is a decision (decision 25), and the scoring notebook picks up a new champion by alias when there is one.
+
+On Free Edition, outbound network access is limited to a short list of trusted domains, so the monthly file from Statistics Canada is uploaded to the landing volume by hand. With network access, a first task would download it.
+
 ## Planned, not built yet
 
-- **Monitoring.** Score each forecast against the figure that is later published, by region, and compare with the baseline and the survey's standard error.
-- **One scheduled job.** Pipeline, then scoring, then monitoring.
 - **Statistical analysis in R** on the site table.

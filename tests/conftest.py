@@ -41,7 +41,82 @@ def landing_root():
 
 @pytest.fixture(scope="session")
 def pipeline(spark, landing_root):
-    """The whole bronze-to-silver pipeline, run once for the test session."""
+    """The whole pipeline, bronze to gold, run once for the test session."""
     import local_pipeline
 
     return local_pipeline.run(spark, landing_root)
+
+
+# The forecasting tests and the monitoring tests share one backtest: it fits
+# twenty models, so it is run once for the session.
+
+@pytest.fixture(scope="session")
+def feature_rows(spark, pipeline):
+    return spark.read.table("gold.region_month_features").toPandas()
+
+
+@pytest.fixture(scope="session")
+def actuals(spark, pipeline):
+    return spark.read.table("gold.region_month").where("geo_level = 'economic_region'").toPandas()
+
+
+@pytest.fixture(scope="session")
+def frame(feature_rows, actuals):
+    from forecasting import model as fm
+
+    return fm.training_frame(feature_rows, actuals)
+
+
+@pytest.fixture(scope="session")
+def results(frame):
+    from forecasting import model as fm
+
+    return fm.backtest(frame, 2017, 2026)
+
+
+# The notebook tests and the dashboard tests both need a trained model and the
+# tables the notebooks write.
+
+@pytest.fixture(scope="module")
+def registry(spark, tmp_path_factory, monkeypatch_module):
+    """A local MLflow store standing in for the Unity Catalog model registry."""
+    os.environ.setdefault("MLFLOW_DISABLE_TELEMETRY", "true")  # tests make no network calls
+    os.environ.setdefault("DO_NOT_TRACK", "true")
+    mlflow = pytest.importorskip("mlflow")
+
+    folder = tmp_path_factory.mktemp("mlflow_notebooks")
+    uri = f"sqlite:///{folder}/mlflow.db"
+    mlflow.set_tracking_uri(uri)
+    mlflow.set_registry_uri(uri)
+    # the notebook's experiment, created ahead of time so its artifacts land in
+    # the temporary folder and not in the repository
+    user = spark.sql("SELECT current_user()").first()[0]
+    mlflow.create_experiment(
+        f"/Users/{user}/employment_lakehouse_forecast", artifact_location=(folder / "artifacts").as_uri()
+    )
+    # the notebooks point MLflow at Unity Catalog; locally that call must do nothing
+    monkeypatch_module.setattr(mlflow, "set_registry_uri", lambda *_a, **_k: None)
+    return uri
+
+
+@pytest.fixture(scope="module")
+def monkeypatch_module():
+    from _pytest.monkeypatch import MonkeyPatch
+
+    patch = MonkeyPatch()
+    yield patch
+    patch.undo()
+
+
+@pytest.fixture(scope="module")
+def trained(spark, pipeline, registry):
+    """The training notebook, run once for each test file that needs a model."""
+    import local_notebooks
+    from forecasting import tables
+
+    catalog = local_notebooks.CATALOG
+    for table in (tables.BACKTEST, tables.OFFSETS, tables.FORECAST, tables.ACCURACY, tables.RUNS):
+        spark.sql(f"DROP TABLE IF EXISTS {catalog}.ml.{table}")
+    return local_notebooks.run_notebook(
+        "ml/01_train_and_register.py", spark, {"catalog": catalog, "first_test_year": "2017"}
+    )
