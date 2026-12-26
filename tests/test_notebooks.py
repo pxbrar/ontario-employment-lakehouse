@@ -80,11 +80,17 @@ def run_notebook(path, spark, widgets):
 
 
 @pytest.fixture(scope="module")
-def registry(tmp_path_factory, monkeypatch_module):
+def registry(spark, tmp_path_factory, monkeypatch_module):
     folder = tmp_path_factory.mktemp("mlflow_notebooks")
     uri = f"sqlite:///{folder}/mlflow.db"
     mlflow.set_tracking_uri(uri)
     mlflow.set_registry_uri(uri)
+    # the notebook's experiment, created ahead of time so its artifacts land in
+    # the temporary folder and not in the repository
+    user = spark.sql("SELECT current_user()").first()[0]
+    mlflow.create_experiment(
+        f"/Users/{user}/employment_lakehouse_forecast", artifact_location=(folder / "artifacts").as_uri()
+    )
     # the notebooks point MLflow at Unity Catalog; locally that call must do nothing
     monkeypatch_module.setattr(mlflow, "set_registry_uri", lambda *_a, **_k: None)
     return uri

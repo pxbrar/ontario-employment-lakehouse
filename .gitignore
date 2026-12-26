@@ -8,3 +8,6 @@ derby.log
 .DS_Store
 # full source extracts are downloaded, not committed (see data/README.md)
 data/full/
+mlruns/
+mlartifacts/
+mlflow.db

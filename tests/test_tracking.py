@@ -29,6 +29,8 @@ def store(tmp_path_factory):
     uri = f"sqlite:///{folder}/mlflow.db"
     mlflow.set_tracking_uri(uri)
     mlflow.set_registry_uri(uri)
+    # keep run artifacts in the temporary folder, not in the repository
+    mlflow.create_experiment("forecast-test", artifact_location=(folder / "artifacts").as_uri())
     mlflow.set_experiment("forecast-test")
     return uri
 
