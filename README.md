@@ -165,11 +165,15 @@ The definition exported from the workspace is in [jobs/employment_lakehouse_mont
 
 ## The dashboard
 
-`dashboards/employment_lakehouse.lvdash.json` is an AI/BI dashboard with three pages. It is generated from SQL files that the tests run, so a renamed column fails a test before it breaks a chart. The screenshots are of the published dashboard on 26 December 2026.
+`dashboards/employment_lakehouse.lvdash.json` is an AI/BI dashboard with three pages. It is generated from SQL files that the tests run, so a renamed column fails a test before it breaks a chart. Two of its charts run directly on queries that were written and run by hand in the workspace: [cost per client](sql/cost_per_client_by_catchment_area.sql) and [forecast bias by region](sql/forecast_bias_by_region.sql). The screenshots were taken in the workspace on 26 December 2026.
 
-**Employment Service 2022-23.** The cost chart runs on the query in [sql/cost_per_client_by_catchment_area.sql](sql/cost_per_client_by_catchment_area.sql). The three short blue bars are York, Halton and Stratford-Bruce Peninsula, the finding described above.
+**Employment Service 2022-23.**
 
-![Dashboard page 1: assisted clients, employed at exit, approved expenditure, cost per client and employed at exit by catchment area](docs/screenshots/dashboard-employment-service.png)
+![Dashboard page 1: 104,030 assisted clients, 70,940 employed at exit, 206.9 million dollars of approved expenditure](docs/screenshots/dashboard-employment-service.png)
+
+The three short blue bars are York, Halton and Stratford-Bruce Peninsula, the finding described above.
+
+![Dashboard page 1: cost per assisted client by catchment area, coloured by rollout phase](docs/screenshots/dashboard-cost-per-client.png)
 
 **Labour market and forecast.**
 
@@ -182,6 +186,8 @@ The definition exported from the workspace is in [jobs/employment_lakehouse_mont
 ![Dashboard page 3: latest monitoring run with status waiting, 33 forecasts waiting, none checked yet](docs/screenshots/dashboard-forecast-quality.png)
 
 ![Dashboard page 3: average miss by year in the backtest for the two models and the two baselines](docs/screenshots/dashboard-backtest.png)
+
+![Dashboard page 3: average forecast error by region since 2023, high in Muskoka-Kawarthas, the Northwest and the Northeast](docs/screenshots/dashboard-bias-by-region.png)
 
 ## What the rules catch today
 
