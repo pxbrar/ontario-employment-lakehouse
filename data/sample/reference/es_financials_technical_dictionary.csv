@@ -1,0 +1,17 @@
+﻿_id,Variable_name,Variable_label,Definition,Additional_notes,Data_type,Example
+1,FISCAL_YEAR,Fiscal Year,Data is based on contracts signed with Service Delivery Sites that cover this fiscal year.,Fiscal year as used in this dataset covers the period April 1st to March 31st.,Text,2018-2019
+2,EST_REGION,Employment Services Transformation Region,Ontario is divided into fifteen regions for the Employment Services Transformation.,,Text,Toronto
+3,EO_PROGRAM,Employment Ontario Program,The Employment Ontario (EO) program that the data is drawn from.,,Text,YJC
+4,EO_REGION,Employment Ontario Region,Ontario is divided into four regions for the delivery of Employment Ontario programs.,,Text,Central
+5,LOCAL_OFFICE_NAME,Employment Ontario Local Office,All Employment Ontario service providers are managed by a Ministry Local Office.,,Text,Toronto South
+6,SP_ID,Service Provider Reference Number,Ministry-maintained reference number that is unique to each Service Provider.,,Text,3000
+7,SP_NAME,Service Provider Name,"The organization that the Ministry has contracted with to deliver Employment Service.  One Service Provider may deliver Employment Service at one or more locations (known as Service Delivery Sites), as specified in their contract with the Ministry.",,Text,VPI Inc.
+8,SDS_ID,Service Delivery Site ID,MTCU-maintained reference number that is unique to each Service Delivery Site.,,Text,3000C
+9,SDS_NAME,Service Delivery Site Name,The location at which the public can register for and access Employment Service.  Multiple Service Delivery Sites may belong to the same Service Provider.,,Text,VPI - Scarborough - 102-3443 FINCH AVE E
+10,ADDRESS,Address,The address of the Service Delivery Site in this record.,,Text,3443 FINCH AVE E 
+11,CITY,City,The city in which the Service Delivery Site in this record is located.,,Text,SCARBOROUGH
+12,PROV,Province,The province in which the Service Delivery Site in this record is located.,,Text,ON
+13,POSTAL,Postal Code,The postal code of the Service Delivery Site in this record.,,Text,M1W2S1
+14,BUDGET_LINE,Budget Line,"Funding to Service Delivery Sites is allocated according to program-specific budget lines, and all expenditures are also tracked by the same budget lines.",,Text,Employment and Training Incentives for Employers
+15,ORIGINAL_ALLOCATION,Original Allocation,"The amount of funding allocated to each budget line for this program, from the contract signed with the Service Provider.",,Numeric: Integer,197980
+16,APPR_EXP,MTCU Approved Expenditure,The amount of expenditure for each budget line for this program at the given Service Delivery Site that was approved by the Ministry.,,Numeric: Integer,232249

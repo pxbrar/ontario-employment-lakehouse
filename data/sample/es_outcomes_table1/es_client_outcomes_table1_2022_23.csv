@@ -1,0 +1,259 @@
+﻿_id,est_region,fiscal_year,eo_program,sds_id,sds_name,sds_sec,num_assist,out_exit_sum_emp,out_exit_sum_te,out_exit_unemp,out_exit_sum_oth,out_exit_unkn,out_exit_null,out_3_sum_emp,out_3_sum_te,out_3_unemp,out_3_sum_oth,out_3_unkn,out_3_null
+1,Toronto,FY202223,ES,3000C,VPI - Scarborough - 102-3443 FINCH AVE E,Private for Profit,1490,1044,144,111,23,168,0,536,94,174,19,200,467
+2,Durham,FY202223,ES,3000F,VPI - Ajax,Private for Profit,623,421,80,18,28,76,0,140,SP,74,x,112,270
+3,Toronto,FY202223,ES,3000G,VPI - Etobicoke,Private for Profit,539,376,59,57,8,39,0,163,22,71,10,89,184
+4,Toronto,FY202223,ES,3000H,VPI - North York - 203-970 LAWRENCE AVE W,Private for Profit,543,378,63,40,6,56,0,169,25,51,13,122,163
+5,Durham,FY202223,ES,3000J,VPI - Oshawa,Private for Profit,543,378,54,26,24,61,0,156,18,73,15,110,171
+6,York,FY202223,ES,3000K,VPI  - Richmond Hill,Private for Profit,924,521,119,85,18,181,0,308,53,81,9,109,364
+7,York,FY202223,ES,3000M,VPI  - Toronto (Westminster Branson),Private for Profit,719,460,101,53,10,95,0,225,39,89,6,133,227
+8,Halton,FY202223,ES,3000N,VPI .- Georgetown,Private for Profit,705,467,81,91,8,58,0,224,40,61,8,128,244
+9,Stratford--Bruce Peninsula,FY202223,ES,3000Q,VPI - Walkerton,Private for Profit,898,581,88,66,62,101,0,259,30,94,21,158,336
+10,Toronto,FY202223,ES,3001B,COSTI - York - Caledonia,Not For Profit Agency,1080,739,114,183,22,22,0,390,50,34,11,16,579
+11,York,FY202223,ES,3001C,COSTI - Concord - Vaughan,Not For Profit Agency,467,279,40,48,31,69,0,144,17,30,15,119,142
+12,Peel,FY202223,ES,3001E,COSTI - Mississauga,Not For Profit Agency,x,x,0,0,0,0,0,0,0,0,0,0,x
+13,Toronto,FY202223,ES,3001F,COSTI - York - Weston/Mt. Dennis,Not For Profit Agency,392,253,62,15,27,35,0,69,SP,11,x,29,272
+14,Toronto,FY202223,ES,3002D,JVS of Metro Toronto - North York - 3-1911 FINCH AVE W (Jane Finch),Not For Profit Agency,585,401,61,70,13,40,0,152,SP,65,x,196,142
+15,Toronto,FY202223,ES,3002E,JVS of Metro Toronto - North York - 607-1280 FINCH AVE W  (Toronto- North),Not For Profit Agency,1209,837,119,20,142,91,0,293,22,60,11,341,482
+16,York,FY202223,ES,3002F,JVS of Metro Toronto - Markham,Not For Profit Agency,1018,557,88,38,110,225,0,268,27,26,28,69,600
+17,Toronto,FY202223,ES,3002G,JVS of Metro Toronto - Toronto -203-184 Front Street East,Not For Profit Agency,412,285,44,27,14,42,0,165,24,31,22,41,129
+18,Toronto,FY202223,ES,3002H,JVS of Metro Toronto - Scarborough - 2868 ELLESMERE RD,Not For Profit Agency,313,214,32,SP,x,39,0,46,7,9,0,45,206
+19,Toronto,FY202223,ES,3007C,YMCA of Greater Toronto - Scarborough -600-10 MILNER BUSINESS CRT,Not For Profit Agency,848,585,103,65,26,69,0,173,SP,31,x,98,513
+20,Toronto,FY202223,ES,3007D,YMCA of Greater Toronto - Scarborough -9-10-5635 FINCH AVE E,Not For Profit Agency,894,645,121,76,20,32,0,401,50,42,8,131,262
+21,Toronto,FY202223,ES,3007E,YMCA of Greater Toronto - Etobicoke -83-1530 ALBION RD,Not For Profit Agency,948,632,112,75,14,115,0,262,37,SP,x,183,438
+22,Toronto,FY202223,ES,3007F,YMCA of Greater Toronto - North York - 200-4580 DUFFERIN ST,Not For Profit Agency,1107,763,178,71,16,79,0,284,SP,117,x,326,321
+23,York,FY202223,ES,3007H,YMCA of Greater Toronto - Richmond Hill - 12-10610 BAYVIEW AVE,Not For Profit Agency,704,468,104,78,14,40,0,249,48,43,8,91,265
+24,Durham,FY202223,ES,3007I,YMCA of Greater Toronto a Pickering,Not For Profit Agency,291,202,44,SP,x,26,0,101,SP,26,x,76,79
+25,Durham,FY202223,ES,3007J,YMCA of Greater Toronto - Whitby,Not For Profit Agency,356,249,61,13,10,23,0,136,34,SP,x,53,104
+26,Durham,FY202223,ES,3011A,Agilec - Ajax,Private for Profit,449,313,44,26,30,36,0,84,SP,27,x,65,253
+27,Ottawa,FY202223,ES,3011C,Agilec - Ottawa East,Private for Profit,338,191,61,23,30,33,0,16,x,7,x,10,300
+28,Durham,FY202223,ES,3011D,Agilec - Courtice,Private for Profit,209,143,14,17,9,26,0,52,x,13,x,75,64
+29,Kitchener--Waterloo--Barrie,FY202223,ES,3011F,Agilec - Orillia,Private for Profit,208,148,21,SP,x,23,0,55,x,15,x,58,77
+30,Kitchener--Waterloo--Barrie,FY202223,ES,3011H,Agilec - Barrie,Private for Profit,372,251,56,19,15,31,0,89,SP,38,x,129,97
+31,Kitchener--Waterloo--Barrie,FY202223,ES,3011I,Agilec - Innisfil,Private for Profit,198,130,29,10,6,23,0,86,12,7,6,36,51
+32,Northeast / Nord-est,FY202223,ES,3011J,Agilec - Burk's Falls,Private for Profit,105,77,16,x,x,x,0,44,x,8,x,23,27
+33,Kitchener--Waterloo--Barrie,FY202223,ES,3011K,Agilec - Kitchener,Private for Profit,313,216,23,37,12,25,0,84,x,21,SP,82,115
+34,Kitchener--Waterloo--Barrie,FY202223,ES,3011L,Agilec - Mount Forest,Private for Profit,108,77,14,SP,x,8,0,39,x,8,x,13,44
+35,Kitchener--Waterloo--Barrie,FY202223,ES,3011M,Agilec - Fergus,Private for Profit,87,66,13,x,x,x,0,39,x,x,x,13,24
+36,Northeast / Nord-est,FY202223,ES,3016A,YES EMPLOYMENT SERVICES,Not For Profit Agency,1503,1100,129,69,36,169,0,607,70,122,17,255,432
+37,Kitchener--Waterloo--Barrie,FY202223,ES,3053B,CONTACT COMMUNITY SERVICES - Bradford,Not For Profit Agency,308,231,36,SP,28,x,0,110,14,15,SP,x,154
+38,London,FY202223,ES,3084B,TILLSONBURG & DISTRICT MULTI-SERVICE CENTRE,Not For Profit Agency,403,291,34,23,20,35,0,181,14,51,17,58,82
+39,Halton,FY202223,ES,3086A,Fast Track Community Centre for Skills Development & Training - The Centre - Burlington,Not For Profit Agency,386,261,SP,40,x,43,0,70,SP,18,x,136,146
+40,Halton,FY202223,ES,3086C,Fast Track Community Centre for Skills Development & Training - The Centre - Milton,Not For Profit Agency,433,292,42,70,x,SP,0,78,SP,21,x,101,218
+41,Halton,FY202223,ES,3086D,Fast Track Community Centre for Skills Development & Training - The Centre- Oakville,Not For Profit Agency,329,196,34,24,7,68,0,73,SP,20,x,104,119
+42,London,FY202223,ES,3114B,Community Employment Services - Woodstock,Not For Profit Agency,704,494,66,51,22,71,0,303,34,62,23,82,200
+43,London,FY202223,ES,3114C,Community Employment Services - Ingersoll,Not For Profit Agency,235,187,28,x,14,x,0,111,21,16,7,13,67
+44,Windsor--Sarnia,FY202223,ES,3138B,Unemployed Help Centre - Windsor,Not For Profit Agency,1043,721,107,70,98,47,0,366,146,37,93,138,263
+45,Windsor--Sarnia,FY202223,ES,3138C,Unemployed Help Centre - Belle River,Not For Profit Agency,962,665,100,72,98,27,0,416,135,45,72,52,242
+46,Northwest / Nord-ouest,FY202223,ES,3163A,Northern Community Development Services - Fort Frances,Not For Profit Agency,329,260,SP,20,x,26,0,155,SP,32,x,43,84
+47,Halton,FY202223,ES,3180A,The Regional Municipality of Halton - Oakville,Municipal Government,200,165,19,x,SP,7,0,79,SP,26,x,20,62
+48,Northeast / Nord-est,FY202223,ES,3240A,Sault College of Applied Arts & Technology,College,724,506,84,58,21,55,0,253,41,59,9,188,174
+49,Northeast / Nord-est,FY202223,ES,3240B,Sault College - Blind River,College,244,174,30,20,SP,x,0,99,10,25,6,9,95
+50,London,FY202223,ES,3275B,London Training Centre,Not For Profit Agency,536,377,43,52,42,22,0,290,36,58,22,8,122
+51,Northeast / Nord-est,FY202223,ES,3300A,Gezhtoojig Employment & Training - Sudbury,Not For Profit Agency,130,84,38,8,0,0,0,47,17,SP,0,x,56
+52,London,FY202223,ES,3349B,Youth Opportunities Unlimited - YOU - 333 Richmond St.,Not For Profit Agency,271,164,33,22,17,35,0,46,SP,19,x,23,173
+53,Windsor--Sarnia,FY202223,ES,3492D,Employment and Training Services,Municipal Government,980,674,121,73,58,54,0,279,62,83,27,284,245
+54,Ottawa,FY202223,ES,3704A,GIAG - Alexandria,Not For Profit Agency,362,258,57,x,23,SP,0,122,24,28,10,66,112
+55,Ottawa,FY202223,ES,3708A,PQCHC - Ottawa,Not For Profit Agency,807,554,101,31,43,78,0,320,54,52,13,210,158
+56,Ottawa,FY202223,ES,3711A,City of Ottawa - Ottawa,Municipal Government,779,327,125,96,63,168,0,62,SP,19,x,240,442
+57,Kingston--Pembroke,FY202223,ES,3714A,Algonquin CAAT - Pembroke - Lake Street,College,497,349,33,91,14,10,0,222,18,98,9,18,132
+58,Ottawa,FY202223,ES,3714B,Algonquin CAAT- Perth,College,331,251,28,8,26,18,0,187,8,25,15,24,72
+59,Kingston--Pembroke,FY202223,ES,3714I,Algonquin CAAT a Eganville,College,251,195,25,8,12,11,0,147,15,15,8,13,53
+60,Ottawa,FY202223,ES,3718A,JHS of Ottawa - Nepean,Not For Profit Agency,604,426,67,37,23,51,0,276,42,23,14,80,169
+61,Kingston--Pembroke,FY202223,ES,3725A,Petawawa Military Family Resource Ctr - Petawawa,Not For Profit Agency,224,158,19,14,11,22,0,83,SP,20,x,26,83
+62,Ottawa,FY202223,ES,3731A,Job Zone d'emploi - Stormont,Not For Profit Agency,868,603,122,53,20,70,0,330,21,89,11,201,216
+63,Ottawa,FY202223,ES,3731B,Job Zone d'emploi - Dundas,Not For Profit Agency,93,64,10,9,SP,x,0,37,x,12,x,21,15
+64,Ottawa,FY202223,ES,3735A,YEAH - Employment & Education Centre - Brockville,Not For Profit Agency,727,509,97,36,41,44,0,299,57,57,16,104,194
+65,Ottawa,FY202223,ES,3738A,CSE Consulting - South Grenville,Private for Profit,160,119,15,8,8,10,0,41,x,20,x,34,62
+66,Ottawa,FY202223,ES,3738B,CSE Consulting - North Grenville,Private for Profit,156,108,18,6,9,15,0,36,x,8,x,25,80
+67,Kingston--Pembroke,FY202223,ES,3744A,Meta Vocational Services - Belleville,Not For Profit Agency,483,338,57,29,16,43,0,190,21,55,6,100,111
+68,Ottawa,FY202223,ES,3751A,YSB- Ottawa - Bank Street,Not For Profit Agency,909,625,145,55,20,64,0,374,102,34,7,213,179
+69,Ottawa,FY202223,ES,3751B,YSB - Ottawa - Moodie Dr.,Not For Profit Agency,310,214,48,16,11,21,0,111,38,SP,x,41,102
+70,Ottawa,FY202223,ES,3755A,YMCA - Ottawa - Metro Central,Not For Profit Agency,759,524,110,25,22,78,0,332,43,SP,x,149,199
+71,Ottawa,FY202223,ES,3755B,YMCA - Ottawa - Merivale,Not For Profit Agency,1151,801,154,66,29,101,0,476,65,70,11,171,358
+72,Kingston--Pembroke,FY202223,ES,3770A,Career Edge - Trenton,Not For Profit Agency,552,389,55,42,6,60,0,230,SP,31,x,83,177
+73,Kingston--Pembroke,FY202223,ES,3770B,Career Edge - Picton,Not For Profit Agency,187,155,11,10,x,SP,0,73,x,20,x,27,59
+74,Kingston--Pembroke,FY202223,ES,3770C,Career Edge - Napanee,Not For Profit Agency,293,209,33,SP,x,27,0,149,15,SP,x,24,91
+75,Kingston--Pembroke,FY202223,ES,3775A,Loyalist College CAAT - Bancroft,College,317,233,17,23,6,38,0,126,SP,29,x,58,89
+76,Kingston--Pembroke,FY202223,ES,3775B,Loyalist College CAAT - Belleville - Dundas St,College,277,171,49,SP,x,32,0,105,21,15,0,38,98
+77,Ottawa,FY202223,ES,3779A,La CitA - Orleans - Centrum Blvd,College,384,225,71,24,10,54,0,SP,x,0,0,25,348
+78,Ottawa,FY202223,ES,3779B,La CitA - Casselman,College,93,70,9,x,x,8,0,52,6,0,x,x,28
+79,Ottawa,FY202223,ES,3783A,CCA - Carleton Place,Private for Profit,216,127,30,31,x,SP,0,76,x,SP,0,28,86
+80,Kingston--Pembroke,FY202223,ES,3786A,JHS Kingston - ReStart,Not For Profit Agency,369,247,29,27,16,50,0,128,16,29,9,95,92
+81,Ottawa,FY202223,ES,3793A,CSCV - Vanier - Marier Ave,Not For Profit Agency,641,468,106,11,20,36,0,270,55,17,8,87,204
+82,Kingston--Pembroke,FY202223,ES,3801A,KEYS - Kingston,Not For Profit Agency,733,506,98,61,26,42,0,329,34,48,17,65,240
+83,Ottawa,FY202223,ES,3801B,KEYS - Gananoque,Not For Profit Agency,181,130,14,20,6,11,0,79,x,13,SP,35,43
+84,Toronto,FY202223,ES,3811A,Fred Victor Centre - Toronto,Not For Profit Agency,218,175,30,x,x,7,0,15,x,x,x,57,140
+85,Toronto,FY202223,ES,3814A,PTP - Etobicoke - 300-5353 DUNDAS ST W,Not For Profit Agency,377,261,67,37,6,6,0,114,28,42,6,83,104
+86,Toronto,FY202223,ES,3820A,Progress Career Planning Institute,Not For Profit Agency,479,293,74,15,39,58,0,123,26,13,10,160,147
+87,York,FY202223,ES,3829A,RNC-Aurora,Private for Profit,397,223,105,x,34,SP,0,105,SP,47,x,102,118
+88,Toronto,FY202223,ES,3832A,Humber College - 2nd-1620 ALBION RD - Etobicoke,College,213,148,24,9,7,25,0,86,SP,12,x,21,81
+89,Toronto,FY202223,ES,3832B,Humber College - 500-555 BURNHAMTHORPE RD - Etobicoke,College,254,177,34,SP,x,30,0,38,9,x,x,52,151
+90,Toronto,FY202223,ES,3832C,Humber college -  1345 ST CLAIR AVE W  - Toronto,College,202,141,17,SP,x,31,0,55,SP,17,x,49,73
+91,Toronto,FY202223,ES,3832D,Humber College - N2-1700 WILSON AVE - North York,College,528,391,75,24,11,27,0,216,28,SP,x,33,227
+92,Halton,FY202223,ES,3834A,Sheridan College - Oakville,College,476,352,34,45,12,33,0,160,13,SP,x,42,245
+93,Toronto,FY202223,ES,3837B,West Neighbourhood House - Toronto - 1033 King W,Not For Profit Agency,42,25,9,x,x,x,0,8,0,x,0,x,32
+94,York,FY202223,ES,3854A,Job Skills - Keswick,Not For Profit Agency,728,429,82,16,104,97,0,329,41,36,22,91,209
+95,York,FY202223,ES,3854B,Job Skills - Markham - 100-4961 HIGHWAY 7,Not For Profit Agency,953,526,122,35,123,147,0,292,34,60,20,179,368
+96,Toronto,FY202223,ES,3858A,TCES- Toronto,Not For Profit Agency,309,218,40,22,22,7,0,139,17,8,7,44,94
+97,Kitchener--Waterloo--Barrie,FY202223,ES,3870A,Employment Service Midland,Not For Profit Agency,363,256,37,29,11,30,0,69,x,27,x,60,200
+98,Northeast / Nord-est,FY202223,ES,3870C,YMCA OF SIMCOE/MUSKOKA - PARRY SOUND EMPLOYMENT RESOURCE CENTRE,Not For Profit Agency,320,238,22,17,17,26,0,123,x,23,SP,31,130
+99,Northeast / Nord-est,FY202223,ES,3873A,The District of Parry Sound Employment Services - Sundridge,Not For Profit Agency,151,102,17,10,9,13,0,48,x,7,x,12,77
+100,Toronto,FY202223,ES,3898C,TDSB - Scarborough - 3850 Sheppard Ave E (Agincourt Mall) Unit 175,School Board,312,232,41,20,12,7,0,182,22,SP,x,49,47
+101,York,FY202223,ES,3898D,TDSB - Woodbridge - 7-4585 HIGHWAY 7 (Vaughan),School Board,319,203,33,46,12,25,0,54,12,7,x,x,244
+102,Toronto,FY202223,ES,3898E,TDSB - North York -  3030 DON MILLS RD,School Board,530,353,49,8,83,37,0,30,x,x,x,x,495
+103,Toronto,FY202223,ES,3898F,TDSB - Toronto - 1000 GERRARD ST E  (Riverdale),School Board,456,324,47,11,26,48,0,16,x,x,x,9,428
+104,Toronto,FY202223,ES,3898G,TDSB - North York - 100-3701 CHESSWOOD DR (Downsview),School Board,326,280,26,9,SP,x,0,17,SP,x,0,238,62
+105,Durham,FY202223,ES,3906A,John Howard Society of Durham,Not For Profit Agency,157,95,19,SP,x,25,0,14,SP,x,0,47,85
+106,Durham,FY202223,ES,3906B,John Howard Society of Durham - Oshawa,Not For Profit Agency,248,154,SP,30,x,34,0,15,6,8,0,106,113
+107,Toronto,FY202223,ES,3912A,Thorncliffe Neighbourhood Office - Toronto,Not For Profit Agency,408,287,90,0,SP,x,0,197,40,12,12,54,93
+108,Toronto,FY202223,ES,3916A,Times Change Women's Employment  Services - Toronto,Not For Profit Agency,252,173,40,9,14,16,0,57,12,13,6,38,126
+109,Toronto,FY202223,ES,3933A,YES - Toronto - 711-555 RICHMOND ST W,Not For Profit Agency,1352,904,289,17,28,114,0,538,166,20,14,72,542
+110,Toronto,FY202223,ES,3933B,YES - Toronto - 1610 BLOOR ST West,Not For Profit Agency,354,228,98,6,14,8,0,118,58,SP,x,19,150
+111,Kitchener--Waterloo--Barrie,FY202223,ES,3947A,La ClA de laemploi / Employment Services  - Penetanguishene,Not For Profit Agency,74,53,x,x,x,8,0,18,x,7,x,x,44
+112,Toronto,FY202223,ES,3954A,YWCA  - LEAP- Scarborough - 3090 Kingston Rd,Not For Profit Agency,850,584,122,48,12,84,0,419,27,46,17,116,225
+113,Toronto,FY202223,ES,3954B,YWCA - Scarborough -2425 Eglinton Avenue E,Not For Profit Agency,899,620,126,40,57,56,0,376,87,50,88,56,242
+114,Toronto,FY202223,ES,3956A,Metro Labour Education Centre - North York,Not For Profit Agency,189,103,36,x,32,SP,0,80,SP,9,x,27,61
+115,Toronto,FY202223,ES,3961A,ACCES Toronto,Not For Profit Agency,801,578,107,65,14,37,0,353,57,53,10,63,265
+116,Toronto,FY202223,ES,3961B,ACCES North York,Not For Profit Agency,497,362,63,62,x,SP,0,264,26,60,x,SP,130
+117,Toronto,FY202223,ES,3961C,ACCES Scarborough,Not For Profit Agency,808,581,98,75,15,39,0,375,50,71,7,49,256
+118,York,FY202223,ES,3961F,ACCES Newmarket,Not For Profit Agency,449,243,67,75,8,56,0,165,22,30,7,76,149
+119,Toronto,FY202223,ES,3966A,The Learning Enrichment Foundation - York,Not For Profit Agency,304,224,43,6,6,25,0,126,23,SP,x,49,92
+120,Toronto,FY202223,ES,3971A,MIZIWE BIIK ABORIGINAL EMPLOYMENT & TRAINING- TORONTO,Not For Profit Agency,300,217,59,x,x,22,0,192,36,0,x,SP,53
+121,Toronto,FY202223,ES,3975A,TNG - 3036 Danforth,Not For Profit Agency,746,469,103,124,16,34,0,336,70,42,13,102,183
+122,Toronto,FY202223,ES,3975B,TNG - 1415 BATHURST AVE,Not For Profit Agency,509,296,83,43,26,61,0,180,54,30,15,127,103
+123,Toronto,FY202223,ES,3980A,NEWCOMER WOMEN'S SERVICES TORONTO - Toronto,Not For Profit Agency,156,101,15,SP,x,27,0,x,x,x,0,x,149
+124,Toronto,FY202223,ES,3987A,Operation Springboard - Scarborough,Not For Profit Agency,493,279,109,0,SP,x,0,127,42,x,x,83,235
+125,Toronto,FY202223,ES,3989A,The Career Foundation - Etobicoke,Not For Profit Agency,502,362,60,29,6,45,0,214,16,54,7,88,123
+126,Toronto,FY202223,ES,3989B,The Career Foundation - York,Not For Profit Agency,482,348,58,SP,x,37,0,203,22,44,8,78,127
+127,Toronto,FY202223,ES,3989C,The Career Foundation - Scarborough,Not For Profit Agency,452,326,55,37,7,27,0,156,19,48,6,112,111
+128,Toronto,FY202223,ES,3989D,The Career Foundation - North York,Not For Profit Agency,1330,958,169,84,19,100,0,384,44,139,17,229,517
+129,Toronto,FY202223,ES,3989E,The Career Foundation - Toronto,Not For Profit Agency,1088,784,132,57,14,101,0,276,20,114,6,242,430
+130,Kitchener--Waterloo--Barrie,FY202223,ES,3996B,"Career Solutions Corporation - 1367 Mosley Street, Wasaga Beach",Private for Profit,205,144,13,8,14,26,0,99,SP,12,x,33,46
+131,Toronto,FY202223,ES,4000A,"Centennial College -Scarborough -  941 Progress Avenue, Toronto, ON M1G 3T8",College,392,283,54,15,16,24,0,100,SP,32,x,131,104
+132,Toronto,FY202223,ES,4004A,Dixon Hall - Toronto,Not For Profit Agency,216,130,36,8,14,28,0,63,21,SP,x,57,58
+133,Durham,FY202223,ES,4007A,(COFRD) Conseil des Organismes Francophones de la Region de Durham,Not For Profit Agency,137,94,34,x,x,6,0,74,SP,0,0,x,42
+134,Toronto,FY202223,ES,4011A,Centre Francophone du Grand Toronto - Rue Richmond,Not For Profit Agency,232,166,16,SP,x,34,0,93,13,SP,x,26,89
+135,Peel,FY202223,ES,4014A,FSP - Mississauga,Not For Profit Agency,x,0,0,0,0,x,0,0,0,0,0,0,x
+136,Kitchener--Waterloo--Barrie,FY202223,ES,4017A,FOCUS Alliston,Not For Profit Agency,278,186,50,13,0,29,0,91,SP,25,x,56,88
+137,Kitchener--Waterloo--Barrie,FY202223,ES,4017B,FOCUS Angus,Not For Profit Agency,112,72,21,x,x,14,0,49,SP,x,0,17,35
+138,Durham,FY202223,ES,4021A,Durham Region Unemployed Help Centre,Not For Profit Agency,355,252,31,34,8,30,0,97,SP,21,x,100,128
+139,Durham,FY202223,ES,4021B,Durham Region Unemployed Help Centre - Pickering,Not For Profit Agency,236,163,23,28,x,SP,0,26,x,11,x,59,137
+140,Northeast / Nord-est,FY202223,ES,4036A,Sault Community Information and  Career Centre - Sault Community Career Centre - Sault Ste. Marie,Not For Profit Agency,773,532,78,27,12,124,0,290,39,53,13,194,184
+141,Toronto,FY202223,ES,4042A,Achev - North York - 406-1090 DON MILLS RD,Not For Profit Agency,615,426,76,SP,x,55,0,266,36,48,7,162,96
+142,Toronto,FY202223,ES,4042B,Achev-Toronto-Main-100 Lombard Street,Not For Profit Agency,672,493,71,76,18,14,0,360,SP,54,x,42,174
+143,Peel,FY202223,ES,4042D,Achev - Mississauga  - 300-50 BURNHAMTHORPE RD W,Not For Profit Agency,x,x,0,0,0,0,0,0,0,0,0,0,x
+144,Northeast / Nord-est,FY202223,ES,4045A,Cambrian College -  Val Caron/Chelmford,College,406,285,39,41,9,32,0,182,SP,28,x,55,128
+145,Northeast / Nord-est,FY202223,ES,4045B,Cambrian College -  Espanola/Manitoulin Island,College,214,156,26,14,7,11,0,101,SP,21,x,13,67
+146,Northeast / Nord-est,FY202223,ES,4048A,NAEHC - Regional Employment Help Centre - Wawa,Not For Profit Agency,191,138,19,17,10,7,0,95,x,17,x,14,55
+147,Northeast / Nord-est,FY202223,ES,4055A,Cochrane DSSAB - Cochrane,Municipal Government,105,66,17,x,x,13,0,47,6,x,x,9,34
+148,Toronto,FY202223,ES,4059A,"Skills for Change - Toronto - 30 Weston Road, 2nd Floor",Not For Profit Agency,269,144,49,14,12,50,0,70,SP,18,x,93,75
+149,Toronto,FY202223,ES,4059B,Skills for Change,Not For Profit Agency,247,142,31,28,8,38,0,89,9,18,6,65,60
+150,Kitchener--Waterloo--Barrie,FY202223,ES,4063A,Career Centre/The Learning Centre - SCDSB - Barrie,School Board,369,261,59,23,6,20,0,126,27,SP,x,98,93
+151,Toronto,FY202223,ES,4066A,WoodGreen Community Services - Danforth,Not For Profit Agency,620,418,101,42,27,32,0,183,33,64,14,83,243
+152,Toronto,FY202223,ES,4066B,WoodGreen Community Services - Scarborough,Not For Profit Agency,301,195,52,27,10,17,0,67,10,28,0,54,142
+153,Toronto,FY202223,ES,4066C,WoodGreen Community Services - Queen,Not For Profit Agency,139,93,28,x,SP,0,0,21,x,SP,0,10,94
+154,Toronto,FY202223,ES,4066D,WoodGreen Community Services - Etobicoke -2930 LAKE SHORE BLVD W,Not For Profit Agency,415,297,52,SP,x,37,0,129,28,SP,x,57,186
+155,Toronto,FY202223,ES,4066E,WoodGreen Community Services - Toronto - 1C-219 DUFFERIN ST,Not For Profit Agency,328,219,40,20,6,43,0,77,16,SP,x,38,185
+156,Northwest / Nord-ouest,FY202223,ES,4074A,YES Employment Services (Thunder Bay Office),Not For Profit Agency,560,344,57,40,33,86,0,207,21,43,8,120,161
+157,Northeast / Nord-est,FY202223,ES,4079A,Northern College - Community Employment Services - New Liskeard,College,327,234,22,22,18,31,0,160,6,21,6,37,97
+158,Northeast / Nord-est,FY202223,ES,4079B,Northern College - Employment Options Emploi - Timmins,College,368,258,43,19,16,32,0,138,SP,30,x,101,69
+159,Northeast / Nord-est,FY202223,ES,4079C,Northern College - Employment Options Emploi - Kirkland Lake,College,239,143,30,26,12,28,0,87,x,25,x,27,93
+160,Northeast / Nord-est,FY202223,ES,4079D,Northern College - Moosonee,College,48,14,15,16,x,x,0,8,x,x,x,7,25
+161,Northwest / Nord-ouest,FY202223,ES,4083A,Confederation College  - Thunder Bay,College,659,444,80,34,37,64,0,253,32,42,19,60,253
+162,Northwest / Nord-ouest,FY202223,ES,4083B,Confederation College - Dryden,College,201,152,24,x,SP,13,0,94,15,SP,x,14,59
+163,Northwest / Nord-ouest,FY202223,ES,4083C,Confederation College  - Marathon,College,158,132,13,x,6,x,0,111,8,10,6,7,16
+164,Northeast / Nord-est,FY202223,ES,4087A,Manitoulin-Sudbury District Services  Board - Chapleau,Municipal Government,36,23,6,x,x,x,0,16,6,x,x,x,x
+165,Northeast / Nord-est,FY202223,ES,4089A,Spark Employment Services,Not For Profit Agency,438,257,66,7,56,52,0,259,32,21,33,42,51
+166,Northwest / Nord-ouest,FY202223,ES,4092A,More Than Words Employment Services - Geraldton,Private for Profit,232,153,52,11,7,9,0,95,16,17,x,SP,93
+167,Kingston--Pembroke,FY202223,ES,4096A,ACFOMI - Kingston,Not For Profit Agency,149,121,16,6,x,x,0,74,8,SP,x,16,43
+168,Ottawa,FY202223,ES,4099A,CSEPR - Hawkesbury,Not For Profit Agency,563,420,85,17,16,25,0,293,31,41,11,40,147
+169,Ottawa,FY202223,ES,4099B,CSEPR - Rockland,Not For Profit Agency,250,190,43,8,x,SP,0,129,15,12,x,SP,84
+170,Kingston--Pembroke,FY202223,ES,4103A,Intravision - ontrac - Arnprior,Not For Profit Agency,246,175,23,23,12,13,0,124,11,26,12,16,57
+171,Ottawa,FY202223,ES,4103B,Intravision - ontrac - Smiths Falls,Not For Profit Agency,298,206,34,12,27,19,0,138,17,22,12,46,63
+172,Kingston--Pembroke,FY202223,ES,4103D,Intravision - ontrac - Renfrew,Not For Profit Agency,200,142,22,16,10,10,0,99,SP,22,x,14,48
+173,Northwest / Nord-ouest,FY202223,ES,4107A,Atikokan Employment Centre - Atikokan,Not For Profit Agency,103,85,x,12,0,x,0,62,x,x,0,x,30
+174,Northwest / Nord-ouest,FY202223,ES,4110A,Sioux-Hudson Employment Services - Sioux Lookout,Not For Profit Agency,57,31,x,0,x,19,0,24,0,0,0,7,26
+175,Northwest / Nord-ouest,FY202223,ES,4113A,Crossroads Employment & Training Resource Centre - Ignace,Not For Profit Agency,15,11,x,x,0,x,0,x,x,x,x,x,x
+176,Northeast / Nord-est,FY202223,ES,4118A,College Boreal - Chelmsford,College,269,208,26,6,9,20,0,142,7,12,6,37,65
+177,Northeast / Nord-est,FY202223,ES,4118C,College Boreal - Noelville,College,112,87,10,x,x,8,0,65,x,6,x,7,24
+178,Northeast / Nord-est,FY202223,ES,4118D,College Boreal - Sturgeon Falls.,College,437,340,37,19,23,18,0,248,22,29,14,30,94
+179,Northeast / Nord-est,FY202223,ES,4118E,College Boreal - Kapuskasing,College,333,256,49,SP,x,12,0,201,21,20,x,SP,74
+180,Northeast / Nord-est,FY202223,ES,4118F,College Boreal - Timmins,College,426,303,47,19,9,48,0,139,SP,21,x,62,190
+181,Northeast / Nord-est,FY202223,ES,4118G,College Boreal - Elliot Lake,College,184,129,22,SP,x,18,0,56,SP,15,x,39,58
+182,Northeast / Nord-est,FY202223,ES,4118H,College Boreal - Sudbury - 1560 Lasalle,College,490,339,76,11,8,56,0,155,SP,28,x,133,143
+183,Toronto,FY202223,ES,4118K,COLLEGE BOREAL - Toronto - 3rd F-1 YONGE ST,College,138,88,23,SP,x,17,0,10,x,x,0,15,105
+184,Kitchener--Waterloo--Barrie,FY202223,ES,4118M,College Boreal - Barrie -  Bayfield,College,167,105,41,10,x,SP,0,83,SP,13,x,10,51
+185,Windsor--Sarnia,FY202223,ES,4118S,College Boreal - WINDSOR,College,301,185,66,17,9,24,0,0,0,0,0,0,301
+186,London,FY202223,ES,4118T,College Boreal - LONDON,College,197,130,36,16,8,7,0,82,33,8,6,11,57
+187,Northwest / Nord-ouest,FY202223,ES,4127A,Red Lake Margaret Cochenour Memorial Hospital - Red Lake Career & Employment Services - Red Lake,Not For Profit Agency,49,45,x,0,x,0,0,31,x,0,x,x,15
+188,Northwest / Nord-ouest,FY202223,ES,4130A,Lake of the Woods Employment Action Project - Kenora,Not For Profit Agency,119,82,13,x,x,19,0,34,x,SP,0,33,31
+189,Windsor--Sarnia,FY202223,ES,4134A,Assessment Centre - 301-633 Ouellette Ave- Windsor,School Board,317,174,39,58,11,35,0,102,24,67,6,34,84
+190,Windsor--Sarnia,FY202223,ES,4134B,Invest Career Counselling Centre - Leamington,School Board,339,215,24,43,14,43,0,135,x,55,x,63,82
+191,Northeast / Nord-est,FY202223,ES,4138A,YMCA EMPLOYMENT SERVICES,Not For Profit Agency,583,349,103,42,22,67,0,169,63,SP,x,75,246
+192,Halton,FY202223,ES,4150C,YMCA HBB - Career Development and Learning Centre - Burlington,Not For Profit Agency,415,262,53,49,17,34,0,159,26,18,6,73,133
+193,Windsor--Sarnia,FY202223,ES,4158A,St Clair College - Windsor - 3015 Howard Ave,College,333,215,51,22,22,23,0,156,36,SP,x,63,47
+194,Windsor--Sarnia,FY202223,ES,4158B,St Clair College - Employment Centre Wallaceburg,College,181,126,18,18,x,SP,0,82,SP,25,x,25,38
+195,Windsor--Sarnia,FY202223,ES,4158C,St Clair College - Employment Centre Amherstburg,College,220,186,12,8,7,7,0,149,SP,13,x,21,23
+196,Halton,FY202223,ES,4159B,Amity Goodwill Ind - Goodwill Career Centre - Burlington,Not For Profit Agency,185,107,19,11,20,28,0,45,8,15,14,50,53
+197,Hamilton--Niagara Peninsula,FY202223,ES,4176A,Grand River Employment and Training,Not For Profit Agency,219,161,29,0,x,SP,0,45,SP,0,0,x,163
+198,Kitchener--Waterloo--Barrie,FY202223,ES,4184A,The Working Centre - Kitchener,Not For Profit Agency,687,470,93,36,37,51,0,273,74,50,25,82,183
+199,Stratford--Bruce Peninsula,FY202223,ES,4202A,Owen Sound Family YMCA - Community and Employment Services,Not For Profit Agency,1131,778,74,181,24,74,0,391,23,118,10,226,363
+200,Northeast / Nord-est,FY202223,ES,4217A,CENTRE DE CONSULTATION POUR L'EMBAUCHE DES JEUNES INC (CCEJ),Not For Profit Agency,250,198,30,13,x,SP,0,136,SP,17,x,21,60
+201,London,FY202223,ES,4220A,WILL Employment Solutions,Not For Profit Agency,837,593,136,71,11,26,0,338,90,SP,x,80,274
+202,Kitchener--Waterloo--Barrie,FY202223,ES,4224A,Lutherwood Employment Services - Kitchener,Not For Profit Agency,198,143,30,14,x,SP,0,76,SP,16,x,28,60
+203,Kitchener--Waterloo--Barrie,FY202223,ES,4224B,Lutherwood Employment Services - Cambridge,Not For Profit Agency,251,170,35,17,13,16,0,111,26,39,10,37,28
+204,Kitchener--Waterloo--Barrie,FY202223,ES,4224C,Lutherwood Employment Services - Guelph,Not For Profit Agency,782,646,32,43,17,44,0,409,19,48,18,64,224
+205,Stratford--Bruce Peninsula,FY202223,ES,4229A,Partners In Employment - Stratford,Not For Profit Agency,106,75,7,0,7,17,0,33,x,7,x,8,53
+206,Stratford--Bruce Peninsula,FY202223,ES,4229B,Partners in Employment - Listowel,Not For Profit Agency,73,57,16,0,0,0,0,30,x,7,x,x,29
+207,Stratford--Bruce Peninsula,FY202223,ES,4229C,Partners In Employment - St. Marys,Not For Profit Agency,31,25,x,0,x,x,0,18,0,x,0,0,SP
+208,Kitchener--Waterloo--Barrie,FY202223,ES,4233A,GEORGIAN COLLEGE - CECS - Orangeville,College,490,268,121,11,21,69,0,202,70,22,11,81,104
+209,Kitchener--Waterloo--Barrie,FY202223,ES,4233B,GEORGIAN COLLEGE - Barrie Campus,College,593,394,82,7,47,63,0,251,34,14,15,100,179
+210,Muskoka--Kawarthas,FY202223,ES,4233C,Georgian College - Orillia Campus,College,143,99,16,14,x,SP,0,59,x,SP,0,27,40
+211,Kitchener--Waterloo--Barrie,FY202223,ES,4239A,Conestoga College - Kitchener / Waterloo,College,760,524,134,46,12,44,0,158,51,40,9,326,176
+212,Stratford--Bruce Peninsula,FY202223,ES,4239B,Conestoga College - Stratford,College,300,230,36,x,15,SP,0,104,18,22,6,39,111
+213,Kitchener--Waterloo--Barrie,FY202223,ES,4249A,Second Chance Employment Counselling - Guelph,Not For Profit Agency,367,240,40,38,15,34,0,130,24,23,8,31,151
+214,Kitchener--Waterloo--Barrie,FY202223,ES,4249B,Second Chance Employment Counselling - Fergus,Not For Profit Agency,139,92,18,9,9,11,0,56,SP,13,x,23,34
+215,London,FY202223,ES,4264A,Career Directions@Nokee Kwe/Native Literacy Centre,Not For Profit Agency,141,97,21,17,x,x,0,84,14,10,x,22,SP
+216,Kitchener--Waterloo--Barrie,FY202223,ES,4273A,"Region of Waterloo, Employment Services, Kitchener",Municipal Government,430,288,67,14,31,30,0,89,SP,40,x,115,164
+217,Kitchener--Waterloo--Barrie,FY202223,ES,4273C,"Region of Waterloo, Employment Services, Cambridge",Municipal Government,x,0,x,0,0,0,0,0,x,0,0,0,0
+218,Kitchener--Waterloo--Barrie,FY202223,ES,4284A,JHS of Waterloo-Wellington - Cambridge Career Connections,Not For Profit Agency,152,110,24,8,SP,x,0,49,15,9,6,34,39
+219,London,FY202223,ES,4287A,Fanshawe College - St. Thomas - 417 Wellington St.,College,294,185,46,10,32,21,0,109,20,22,14,51,78
+220,London,FY202223,ES,4287B,Fanshawe College - London,College,439,268,71,31,22,47,0,164,41,SP,x,70,124
+221,London,FY202223,ES,4287D,Fanshawe College - Aylmer,College,199,135,30,12,13,9,0,86,15,15,12,21,50
+222,London,FY202223,ES,4296A,Women's Employment Resource Centre - WERC - Woodstock,Not For Profit Agency,118,72,SP,0,24,x,0,42,x,SP,14,22,27
+223,Windsor--Sarnia,FY202223,ES,4299A,Lambton College Community Employment Services,College,358,250,44,25,13,26,0,131,24,39,6,56,102
+224,London,FY202223,ES,4310A,Community Employment Choices,Not For Profit Agency,294,221,30,0,19,24,0,78,SP,24,x,59,122
+225,Kingston--Pembroke,FY202223,ES,4321A,St Lawrence College CAAT - Kingston - Midpark Dr,College,231,155,40,11,10,15,0,94,13,SP,x,22,87
+226,Ottawa,FY202223,ES,4321B,St Lawrence College CAAT - Ottawa,College,606,343,145,SP,x,75,0,227,46,SP,x,109,177
+227,Kingston--Pembroke,FY202223,ES,4321D,St Lawrence College CAAT - Sharbot Lake,College,125,91,17,10,x,x,0,50,x,13,0,SP,49
+228,London,FY202223,ES,4325A,Employment Services Elgin,Not For Profit Agency,433,329,28,29,23,24,0,166,14,34,14,92,113
+229,London,FY202223,ES,4325B,West Elgin Support Services,Not For Profit Agency,59,43,11,x,x,x,0,24,x,x,x,6,20
+230,Kitchener--Waterloo--Barrie,FY202223,ES,4328A,Anishnabeg Outreach - Kitchener,Not For Profit Agency,60,47,8,x,x,x,0,x,0,x,0,12,45
+231,Windsor--Sarnia,FY202223,ES,4332A,Chippewas of Kettle & Stony Point First Nation - Four Winds Community Employment Service,Indian Band,53,33,12,x,x,x,0,14,x,x,x,x,33
+232,Windsor--Sarnia,FY202223,ES,4333A,NCCE Inc. Main Office,Not For Profit Agency,155,110,32,x,x,7,0,80,20,10,15,11,19
+233,Windsor--Sarnia,FY202223,ES,4333B,NCCE Inc. Leamington Branch,Not For Profit Agency,205,135,50,10,SP,x,0,97,SP,29,0,x,68
+234,Kitchener--Waterloo--Barrie,FY202223,ES,4334A,EMPLOYMENT AND RESOURCE SERVICES OF GEORGIAN BAY AREA - Collingwood,Not For Profit Agency,229,161,24,18,8,18,0,102,SP,17,x,50,47
+235,Toronto,FY202223,ES,4337A,Yonge Street Mission - Evergreen Centre for Street Youth- Toronto,Not For Profit Agency,129,70,21,x,SP,24,0,51,9,x,SP,10,50
+236,Stratford--Bruce Peninsula,FY202223,ES,4343B,AMDSB - Centre for Employment & Learning - Goderich,School Board,203,162,16,6,9,10,0,104,9,10,8,21,51
+237,Stratford--Bruce Peninsula,FY202223,ES,4343C,AMDSB - Centre for Employment & Learning - Exeter,School Board,153,111,21,8,6,7,0,52,6,10,0,32,53
+238,Stratford--Bruce Peninsula,FY202223,ES,4343D,AMDSB - Centre for Employment & Learning - Wingham,School Board,104,82,12,x,x,x,0,19,x,x,x,47,29
+239,Stratford--Bruce Peninsula,FY202223,ES,4343E,AMDSB - Centre for Employment & Learning - Clinton,School Board,94,66,10,x,x,13,0,47,7,x,x,8,26
+240,Stratford--Bruce Peninsula,FY202223,ES,4343F,AMDSB - Centre for Employment & Learning - Seaforth,School Board,61,42,7,x,7,x,0,28,x,x,x,x,20
+241,Windsor--Sarnia,FY202223,ES,4344A,Windsor Women Working With Immigrant Women,Not For Profit Agency,271,188,47,20,16,0,0,117,34,19,SP,x,92
+242,Toronto,FY202223,ES,4345A,Makeway Charitable Society  - East Scarborough Storefront- Scarborough,Not For Profit Agency,136,33,47,x,SP,46,0,10,x,6,x,63,54
+243,London,FY202223,ES,4347A,Pathways Employment Help Centre,Not For Profit Agency,765,544,126,40,12,43,0,300,83,56,10,113,203
+244,Windsor--Sarnia,FY202223,ES,4348A,Women's Enterprise Skills Training of Windsor Inc. (West),Not For Profit Agency,303,214,41,20,19,9,0,80,SP,25,x,59,121
+245,Toronto,FY202223,ES,4365A,Tropicana Community Services Org - North York,Not For Profit Agency,1083,729,209,14,58,73,0,443,128,40,20,105,347
+246,Durham,FY202223,ES,4374A,Durham College -  300 Taunton Road E Oshawa,College,239,168,33,13,11,14,0,114,20,23,10,21,51
+247,Durham,FY202223,ES,4374B,Durham College - Uxbridge,College,279,197,40,SP,x,27,0,123,32,SP,x,45,47
+248,Durham,FY202223,ES,4374D,Durham College - Bowmanville,College,232,161,43,SP,x,15,0,109,28,24,x,46,SP
+249,York,FY202223,ES,4375A,Thornhill Employment Hub - Thornhill,Private for Profit,1292,818,143,x,326,x,0,611,106,35,147,7,386
+250,London,FY202223,ES,4385A,MCS Employment Resources - Aylmer,Not For Profit Agency,100,71,15,x,9,x,0,40,8,SP,x,21,20
+251,Windsor--Sarnia,FY202223,ES,4671B,South Essex Community Council - Leamington,Not For Profit Agency,183,130,17,24,SP,x,0,65,SP,14,x,11,80
+252,London,FY202223,ES,5176A,Goodwill Career Centre,Not For Profit Agency,408,270,35,35,23,45,0,110,14,56,12,90,126
+253,Windsor--Sarnia,FY202223,ES,5176B,Goodwill Career Centre - Chatham,Not For Profit Agency,424,291,31,x,77,SP,0,133,6,36,40,98,111
+254,Windsor--Sarnia,FY202223,ES,5176C,Goodwill Career Centre - Sarnia,Not For Profit Agency,427,282,34,31,24,56,0,166,18,27,6,100,110
+255,Northeast / Nord-est,FY202223,ES,5185A,"Mamaweswen, The North Shore Tribal Council Secretariat",Indian Band,536,484,33,0,8,11,0,215,SP,0,x,0,289
+256,Toronto,FY202223,ES,5188A,CARIBBEAN AFRICAN CANADIAN (CAFCAN) SOCIAL SERVICES,Not For Profit Agency,27,SP,x,0,0,0,0,0,0,0,0,0,27
+257,Kitchener--Waterloo--Barrie,FY202223,ES,5259A,YMCA of Three Rivers - Kitchener,Not For Profit Agency,524,362,94,41,6,21,0,127,28,SP,x,142,201
+258,Kitchener--Waterloo--Barrie,FY202223,ES,5259B,YMCA of Three Rivers - Cambridge,Not For Profit Agency,268,190,41,14,7,16,0,65,SP,18,x,60,114

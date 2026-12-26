@@ -1,0 +1,83 @@
+# Ontario employment and training lakehouse
+
+A Databricks lakehouse built on two public sources: Employment Service results that Ontario's Ministry of Labour, Immigration, Training and Skills Development publishes for each service delivery site, and Statistics Canada's monthly labour force figures for Ontario's economic regions.
+
+The goal is a pipeline someone could run in production: files land, each layer has rules, a new or corrected file is handled without a rebuild, and every number traces back to the file it came from.
+
+## Status (25 December 2026)
+
+| Stage | What | State |
+|---|---|---|
+| 1 | Bronze and silver: ingestion, cleaning, 31 data-quality rules (37 checks across 8 tables) | Code written and tested locally on the published files. Not yet run in Databricks. |
+| 2 | Gold: site performance mart, regional series, data dictionary | Planned |
+| 3 | Regional unemployment forecast, tracked and registered | Planned |
+| 4 | Scoring, forecast monitoring, dashboard, scheduled job | Planned |
+| 5 | Statistical analysis in R | Planned |
+
+## How the data flows
+
+```mermaid
+flowchart LR
+  A[Ontario Data Catalogue<br/>ES outcomes, ES financials] --> V[(landing volume)]
+  B[Statistics Canada<br/>table 14-10-0462-01] --> V
+  V -- Auto Loader --> BR[bronze<br/>as published, text, append-only]
+  BR --> S1[silver.es_site]
+  BR --> S2[silver.es_outcome_count]
+  BR --> S3[silver.es_funding]
+  BR --> S4[silver.lfs_region_month]
+```
+
+| Table | One row per | Rows |
+|---|---|---|
+| `silver.es_site` | fiscal year and site | 258 |
+| `silver.es_outcome_count` | site, client group, timepoint and outcome | 9,906 |
+| `silver.es_funding` | site and budget line with money on it | 765 |
+| `silver.lfs_region_month` | month, geography and characteristic | 22,680 |
+
+## What the rules catch today
+
+The published files are not clean, and the rules count exactly what the profile found:
+
+- 4 sites have outcomes but no financial record
+- 12 sites have a postal code missing its first letter
+- 12 site budget lines have an allocation and no approved expenditure
+
+Other defects are fixed in silver and covered by tests: two spellings of the fiscal year, column names that differ from the dictionary, accents lost from French names, and stray characters on addresses. See [docs/data-profile.md](docs/data-profile.md).
+
+Suppressed counts stay suppressed. The ministry hides counts of 5 or less; silver keeps them NULL with the reason, and a rule stops the pipeline if a file ever publishes one. See [docs/decisions.md](docs/decisions.md).
+
+## Layout
+
+```
+pipeline/
+  transformations/   bronze.py, silver.py: tables, inputs and rules (Lakeflow pipeline source)
+  utilities/         the logic, as plain functions; rules.py; reference.py
+setup/               notebook that creates the schemas, volume and folders
+tests/               unit tests, and a runner that executes the pipeline files locally
+data/sample/         the published files, so the tests run anywhere
+docs/                data profile and decisions
+```
+
+## Run the tests
+
+Needs Python 3.10 or later and Java 17.
+
+```
+pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+The tests run the real pipeline files end to end on the published data and compare the results with figures worked out separately in the data profile. They cannot check Databricks' own behaviour (Auto Loader's file tracking, rescue mode, how expectations are applied); that is checked by running the pipeline in the workspace.
+
+## Run it in Databricks
+
+Free Edition is enough. Create a catalog named `employment_lakehouse`, clone this repository as a Git folder, run `setup/00_create_schemas_and_volume`, upload the files, then create an ETL pipeline with `pipeline/` as its root folder and `employment_lakehouse` as its default catalog.
+
+## How it was built
+
+I planned this project with an AI coding assistant (Claude) and approved the design and each change to it. The pipeline code, rules and tests were written by the assistant.
+
+## Sources
+
+- Employment Service (ES) Client Outcomes with Social Assistance Client Subsets (2022-23), and Employment Service program financials, 2022-23, Ontario Data Catalogue. Contains information licensed under the Open Government Licence - Ontario.
+- Adapted from Statistics Canada, Table 14-10-0462-01. This does not constitute an endorsement by Statistics Canada of this product.

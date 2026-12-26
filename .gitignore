@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+spark-warehouse/
+metastore_db/
+derby.log
+.venv/
+.DS_Store
+# full source extracts are downloaded, not committed (see data/README.md)
+data/full/
