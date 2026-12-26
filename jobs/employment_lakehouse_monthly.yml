@@ -1,0 +1,34 @@
+# The scheduled job, as it was configured in the Databricks Jobs UI on
+# 26 December 2026 and exported from there (Switch to code version).
+#
+# Two values belong to one workspace and are replaced with placeholders: the
+# user folder that holds the Git folder, and the ID of the pipeline.
+resources:
+  jobs:
+    employment_lakehouse_monthly:
+      name: employment_lakehouse_monthly
+      tasks:
+        - task_key: refresh_pipeline
+          pipeline_task:
+            pipeline_id: <id of employment_lakehouse_pipeline>
+        - task_key: score
+          depends_on:
+            - task_key: refresh_pipeline
+          notebook_task:
+            notebook_path: /Workspace/Users/<user>/ontario-employment-lakehouse/ml/02_score
+            source: WORKSPACE
+        - task_key: monitor
+          depends_on:
+            - task_key: score
+          notebook_task:
+            notebook_path: /Workspace/Users/<user>/ontario-employment-lakehouse/ml/03_monitor
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
+      parent_path: /Workspace/Users/<user>
+      triggers:
+        - pause_status: UNPAUSED
+          schedule:
+            quartz_cron_expression: 0 0 9 16 * ?
+            timezone_id: America/Toronto

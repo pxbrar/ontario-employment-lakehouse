@@ -6,3 +6,4 @@ pyarrow
 scikit-learn
 matplotlib
 mlflow>=3
+pyyaml

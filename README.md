@@ -11,7 +11,7 @@ The goal is a pipeline someone could run in production: files land, each layer h
 | 1 | Bronze and silver: ingestion, cleaning and data-quality rules | Running in Databricks Free Edition. First full run on 26 December 2026: eight tables, no errors, and the rules flagged the same three defects as the local tests. |
 | 2 | Gold: site performance, regional series, regional roll-up and a data dictionary that is also the column comments in Unity Catalog | Running in Databricks. Run on 26 December 2026: twelve tables, no errors, row counts and rule results as the local tests predict. |
 | 3 | Regional unemployment forecast: feature table, backtest, MLflow tracking, Unity Catalog registration, batch scoring | Running in Databricks. Run on 26 December 2026: thirteen tables, no errors; the model registered as version 1 with the `champion` alias; 33 forecasts written, matching the local run to two decimals. |
-| 4 | Forecast monitoring, dashboard, one scheduled job | Code written and tested locally, including the monitoring notebook and every dashboard query. Not yet run in Databricks. |
+| 4 | Forecast monitoring, dashboard, one scheduled job | Running in Databricks. On 26 December 2026 the job ran its three tasks in order in 3 minutes 10 seconds, monitoring reported `waiting`, and the dashboard was published. The job is scheduled for 09:00 on the 16th of each month, Toronto time. |
 | 5 | Statistical analysis in R | Planned |
 
 ## How the data flows
@@ -138,11 +138,39 @@ It asks for a review when the model has been no better than assuming no change o
 
 Nothing has matured yet: the first forecasts are for December 2026, so the status is `waiting` until that month is published.
 
-## The dashboard and the job
+## The job
 
-`dashboards/employment_lakehouse.lvdash.json` is an AI/BI dashboard with three pages: the Employment Service results by site and catchment area, the regional labour market with the forecasts, and forecast quality with the monitoring status. It is generated from SQL files that the tests run, so a renamed column fails a test before it breaks a chart.
+One job runs the three steps in order: the pipeline, then scoring, then monitoring.
 
-One job is meant to run the three steps in order, monthly: the pipeline, then scoring, then monitoring.
+![Job run: refresh_pipeline, score and monitor, each succeeded](docs/screenshots/job-run.png)
+
+The first run, on 26 December 2026, took 3 minutes 10 seconds. No new file had arrived, so the pipeline loaded nothing and scoring wrote the same 33 forecasts over themselves.
+
+It is scheduled for 09:00 on the 16th of each month, Toronto time: the day after the previous month's figures are expected, so a month that has not been loaded is reported as `stale_data` and not missed.
+
+![Trigger: scheduled, cron 0 0 9 16 * ?, America/Toronto](docs/screenshots/job-schedule.png)
+
+The definition exported from the workspace is in [jobs/employment_lakehouse_monthly.yml](jobs/employment_lakehouse_monthly.yml), with the user folder and pipeline ID replaced by placeholders. On Free Edition the monthly file is uploaded to the landing volume by hand, because outbound network access is restricted.
+
+## The dashboard
+
+`dashboards/employment_lakehouse.lvdash.json` is an AI/BI dashboard with three pages. It is generated from SQL files that the tests run, so a renamed column fails a test before it breaks a chart. The screenshots are of the published dashboard on 26 December 2026.
+
+**Employment Service 2022-23.** The cost chart runs on the query in [sql/cost_per_client_by_catchment_area.sql](sql/cost_per_client_by_catchment_area.sql). The three short blue bars are York, Halton and Stratford-Bruce Peninsula, the finding described above.
+
+![Dashboard page 1: assisted clients, employed at exit, approved expenditure, cost per client and employed at exit by catchment area](docs/screenshots/dashboard-employment-service.png)
+
+**Labour market and forecast.**
+
+![Dashboard page 2: unemployment rate by economic region over five years](docs/screenshots/dashboard-labour-market.png)
+
+![Dashboard page 2: forecast change by region and the forecasts waiting for their actual figure](docs/screenshots/dashboard-forecasts.png)
+
+**Forecast quality.**
+
+![Dashboard page 3: latest monitoring run with status waiting, 33 forecasts waiting, none checked yet](docs/screenshots/dashboard-forecast-quality.png)
+
+![Dashboard page 3: average miss by year in the backtest for the two models and the two baselines](docs/screenshots/dashboard-backtest.png)
 
 ## What the rules catch today
 
@@ -165,11 +193,12 @@ employment_lakehouse_pipeline/   the pipeline root folder, named after the pipel
 forecasting/         the forecast model, MLflow tracking, monitoring checks and table documentation, as plain Python
 ml/                  notebooks: train and register, score, monitor
 dashboards/          dashboard datasets as SQL, the script that builds the dashboard file, and the file
+jobs/                the scheduled job, as exported from the workspace
 setup/               notebook that creates the schemas, volume and folders
 sql/                 validation queries run in the Databricks SQL editor
 tests/               unit tests, and runners that execute the pipeline files and the notebooks locally
 data/sample/         the published files, so the tests run anywhere
-docs/                data profile, decisions, model card and screenshots of the pipeline runs
+docs/                data profile, decisions, model card and screenshots from the workspace
 ```
 
 ## Run the tests
@@ -187,11 +216,11 @@ The tests run the real pipeline files, the real notebooks and every dashboard qu
 
 Free Edition is enough. Create a catalog named `employment_lakehouse`, clone this repository as a Git folder, run `setup/00_create_schemas_and_volume`, upload the files, then create an ETL pipeline named `employment_lakehouse_pipeline` with `employment_lakehouse_pipeline/` as its root folder, `employment_lakehouse_pipeline/transformations` as its source code path and `employment_lakehouse` as its default catalog.
 
-After the pipeline has run, run the notebooks in `ml/` in order on serverless compute: `01_train_and_register`, `02_score`, `03_monitor`. The dashboard in `dashboards/` opens from the Git folder once those have written their tables.
+After the pipeline has run, run the notebooks in `ml/` in order on serverless compute: `01_train_and_register`, `02_score`, `03_monitor`. The dashboard in `dashboards/` opens from the Git folder once those have written their tables. The job is three tasks, set up as in `jobs/employment_lakehouse_monthly.yml`.
 
 ## How it was built
 
-I planned this project with an AI coding assistant (Claude) and approved the design and each change to it. The pipeline code, rules and tests were written by the assistant. I set up the Databricks workspace (catalog, schemas and landing volume), loaded the source files, configured the pipeline against this repository, ran it and the notebooks, and checked the results with the queries in `sql/`.
+I planned this project with an AI coding assistant (Claude) and approved the design and each change to it. The pipeline code, rules and tests were written by the assistant. I set up the Databricks workspace (catalog, schemas and landing volume), loaded the source files, configured the pipeline against this repository, ran it and the notebooks, checked the results with the queries in `sql/`, built and scheduled the job, and published the dashboard.
 
 ## Sources
 
