@@ -8,6 +8,7 @@ from pyspark.sql import SparkSession
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "employment_lakehouse_pipeline"))
 sys.path.insert(0, str(ROOT / "tests"))
+sys.path.insert(0, str(ROOT))  # the forecasting package
 
 # The repository carries the published ES files and a cut-down labour force
 # extract. Point LANDING_ROOT at a folder holding the full files to test on those.

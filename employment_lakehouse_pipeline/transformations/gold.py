@@ -56,6 +56,19 @@ def region_fiscal_year():
 
 
 @dp.materialized_view(
+    name="gold.region_month_features",
+    comment=dictionary.TABLES["gold.region_month_features"],
+    schema=dictionary.ddl("gold.region_month_features"),
+    table_properties=GOLD,
+)
+@dp.expect_all_or_fail(rules.REGION_MONTH_FEATURES["fail"])
+@dp.expect_all(rules.REGION_MONTH_FEATURES["warn"])
+def region_month_features():
+    df = gold.region_month_features(spark.read.table("gold.region_month"))
+    return dictionary.ordered(df, "gold.region_month_features")
+
+
+@dp.materialized_view(
     name="gold.data_dictionary",
     comment=dictionary.TABLES["gold.data_dictionary"],
     schema=dictionary.ddl("gold.data_dictionary"),

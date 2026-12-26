@@ -44,7 +44,17 @@ TABLES = {
         "Employment Service sites rolled up to economic region and fiscal year, beside the regional labour market. "
         "Rates use only sites where both parts were published; the site counts show the coverage."
     ),
+    "gold.region_month_features": (
+        "Feature table for the unemployment forecast: one row per economic region and month, keyed on both. Every "
+        "value is known at the end of ref_month, so a model trained on it cannot see the future."
+    ),
     "gold.data_dictionary": "One row per column of every silver and gold table, with its type and meaning.",
+}
+
+# Primary keys. A table with a primary key in Unity Catalog can be used as a
+# feature table; TIMESERIES marks the column that orders the rows in time.
+KEYS = {
+    "gold.region_month_features": {"name": "region_month_features_pk", "columns": ["geo_code", "ref_month"], "timeseries": "ref_month"},
 }
 
 COLUMNS = {
@@ -194,6 +204,26 @@ COLUMNS = {
         ("region_employment_rate", "double", "Mean employment rate in the region over the fiscal year, percent."),
         ("region_participation_rate", "double", "Mean participation rate in the region over the fiscal year, percent."),
     ],
+    "gold.region_month_features": [
+        ("geo_code", "string", "Four-digit economic region code. Part of the key."),
+        ("ref_month", "date", "Origin month: the latest month whose figures are known. Part of the key."),
+        ("geo_name", "string", "Economic region name."),
+        ("target_month", "date", "The month being forecast: three months after ref_month."),
+        ("target_month_of_year", "int", "Calendar month of the target, 1 to 12, so the model can learn the season."),
+        ("unemployment_rate", "double", "Unemployment rate at ref_month, percent (three-month moving average)."),
+        ("change_1_month", "double", "Change in the rate from one month earlier, percentage points."),
+        ("change_3_months", "double", "Change in the rate from three months earlier, percentage points."),
+        ("change_12_months", "double", "Change in the rate from twelve months earlier, percentage points."),
+        ("seasonal_change_last_year", "double", "How the rate moved over the same three calendar months one year ago, percentage points."),
+        ("gap_from_12_month_mean", "double", "Rate minus its own mean over the last twelve months. Positive means unusually high for the region."),
+        ("gap_from_province", "double", "Rate minus the Ontario rate for the same month, percentage points."),
+        ("province_change_3_months", "double", "Change in the Ontario rate from three months earlier, percentage points."),
+        ("province_seasonal_change_last_year", "double", "How the Ontario rate moved over the same three calendar months one year ago."),
+        ("participation_rate", "double", "Participation rate at ref_month, percent."),
+        ("participation_change_12_months", "double", "Change in the participation rate from twelve months earlier, percentage points."),
+        ("employment_rate_change_3_months", "double", "Change in the employment rate from three months earlier, percentage points."),
+        ("unemployment_rate_standard_error", "double", "Standard error of the rate at ref_month: how noisy the region is."),
+    ],
     "gold.data_dictionary": [
         ("layer", "string", "silver or gold."),
         ("table_name", "string", "Table name without the catalog."),
@@ -207,8 +237,23 @@ COLUMNS = {
 
 
 def ddl(table: str) -> str:
-    """The table schema as SQL, with each description as the column comment."""
-    return ", ".join(f"`{name}` {dtype.upper()} COMMENT '{text}'" for name, dtype, text in COLUMNS[table])
+    """The table schema as SQL, with each description as the column comment and
+    the primary key, if the table has one."""
+    key = KEYS.get(table)
+    key_columns = key["columns"] if key else []
+    parts = [
+        f"`{name}` {dtype.upper()}{' NOT NULL' if name in key_columns else ''} COMMENT '{text}'"
+        for name, dtype, text in COLUMNS[table]
+    ]
+    if key:
+        listed = ", ".join(f"{c} TIMESERIES" if c == key.get("timeseries") else c for c in key_columns)
+        parts.append(f"CONSTRAINT {key['name']} PRIMARY KEY ({listed})")
+    return ", ".join(parts)
+
+
+def columns_ddl(table: str) -> str:
+    """The same schema without the key constraint, for tools that only read columns."""
+    return ddl(table).split(", CONSTRAINT ")[0]
 
 
 def ordered(df, table: str):

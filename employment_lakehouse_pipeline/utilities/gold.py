@@ -252,3 +252,88 @@ def region_fiscal_year(site_performance: DataFrame) -> DataFrame:
         "region_employment_rate",
         "region_participation_rate",
     )
+
+
+FORECAST_HORIZON_MONTHS = 3
+
+
+def _lag(column: str, months: int, alias: str, source: DataFrame, keys=("geo_code",)) -> DataFrame:
+    """The value of `column` `months` earlier, as a frame to join on. A join on the
+    shifted month is used instead of lag() so that a gap in the series gives NULL
+    and not the value from the wrong month."""
+    return source.select(*keys, F.add_months("ref_month", months).alias("ref_month"), F.col(column).alias(alias))
+
+
+def region_month_features(region_month: DataFrame) -> DataFrame:
+    """Model features for each economic region and month: what is known at the end
+    of ref_month about where the unemployment rate has been.
+
+    The table is a feature table: one row per region and month, keyed on both, and
+    every value comes from ref_month or earlier, so a model trained on it cannot
+    see the future. The forecast target is the rate three months later, the first
+    published figure that shares no months with the current one.
+    """
+    regions = region_month.where(F.col("geo_level") == "economic_region")
+    province = region_month.where(F.col("geo_level") == "province")
+
+    base = regions.select(
+        "geo_code",
+        "ref_month",
+        "geo_name",
+        "unemployment_rate",
+        "unemployment_rate_standard_error",
+        "participation_rate",
+        "employment_rate",
+    )
+    for months, alias in [(1, "_ur_1"), (3, "_ur_3"), (9, "_ur_9"), (12, "_ur_12")]:
+        base = base.join(_lag("unemployment_rate", months, alias, regions), ["geo_code", "ref_month"], "left")
+    base = base.join(_lag("participation_rate", 12, "_pr_12", regions), ["geo_code", "ref_month"], "left")
+    base = base.join(_lag("employment_rate", 3, "_er_3", regions), ["geo_code", "ref_month"], "left")
+
+    prov = province.select("ref_month", F.col("unemployment_rate").alias("_prov_ur"))
+    for months, alias in [(3, "_prov_3"), (9, "_prov_9"), (12, "_prov_12")]:
+        prov = prov.join(_lag("unemployment_rate", months, alias, province, keys=()), "ref_month", "left")
+    base = base.join(prov, "ref_month", "left")
+
+    # mean of the last twelve published values, to measure how far the rate sits
+    # from its own recent level
+    recent = (
+        regions.alias("now")
+        .join(
+            regions.alias("past"),
+            (F.col("now.geo_code") == F.col("past.geo_code"))
+            & (F.col("past.ref_month") <= F.col("now.ref_month"))
+            & (F.col("past.ref_month") > F.add_months(F.col("now.ref_month"), -12)),
+        )
+        .groupBy(F.col("now.geo_code").alias("geo_code"), F.col("now.ref_month").alias("ref_month"))
+        .agg(F.avg("past.unemployment_rate").alias("_mean_12"), F.count("past.unemployment_rate").alias("_n_12"))
+    )
+    base = base.join(recent, ["geo_code", "ref_month"], "left")
+
+    def r(column, digits=2):
+        return F.round(column, digits)
+
+    target_month = F.add_months("ref_month", FORECAST_HORIZON_MONTHS)
+    out = base.select(
+        "geo_code",
+        "ref_month",
+        "geo_name",
+        target_month.alias("target_month"),
+        F.month(target_month).alias("target_month_of_year"),
+        "unemployment_rate",
+        r(F.col("unemployment_rate") - F.col("_ur_1")).alias("change_1_month"),
+        r(F.col("unemployment_rate") - F.col("_ur_3")).alias("change_3_months"),
+        r(F.col("unemployment_rate") - F.col("_ur_12")).alias("change_12_months"),
+        # what the rate did over the same three calendar months one year ago
+        r(F.col("_ur_9") - F.col("_ur_12")).alias("seasonal_change_last_year"),
+        r(F.col("unemployment_rate") - F.when(F.col("_n_12") == 12, F.col("_mean_12")), 3).alias("gap_from_12_month_mean"),
+        r(F.col("unemployment_rate") - F.col("_prov_ur")).alias("gap_from_province"),
+        r(F.col("_prov_ur") - F.col("_prov_3")).alias("province_change_3_months"),
+        r(F.col("_prov_9") - F.col("_prov_12")).alias("province_seasonal_change_last_year"),
+        "participation_rate",
+        r(F.col("participation_rate") - F.col("_pr_12")).alias("participation_change_12_months"),
+        r(F.col("employment_rate") - F.col("_er_3")).alias("employment_rate_change_3_months"),
+        "unemployment_rate_standard_error",
+    )
+    # A row is only a usable feature vector once a full year of history is behind it.
+    return out.where(F.col("change_12_months").isNotNull() & F.col("gap_from_12_month_mean").isNotNull())

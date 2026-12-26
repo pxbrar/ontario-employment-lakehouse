@@ -10,7 +10,7 @@ The goal is a pipeline someone could run in production: files land, each layer h
 |---|---|---|
 | 1 | Bronze and silver: ingestion, cleaning and data-quality rules | Running in Databricks Free Edition. First full run on 26 December 2026: eight tables, no errors, and the rules flagged the same three defects as the local tests. |
 | 2 | Gold: site performance, regional series, regional roll-up and a data dictionary that is also the column comments in Unity Catalog | Running in Databricks. Run on 26 December 2026: twelve tables, no errors, row counts and rule results as the local tests predict. |
-| 3 | Regional unemployment forecast, tracked and registered | Planned |
+| 3 | Regional unemployment forecast: feature table, backtest, MLflow tracking, Unity Catalog registration, batch scoring | Code written and tested locally, including the notebooks. Not yet run in Databricks. |
 | 4 | Scoring, forecast monitoring, dashboard, scheduled job | Planned |
 | 5 | Statistical analysis in R | Planned |
 
@@ -31,6 +31,9 @@ flowchart LR
   S4 --> G1
   S4 --> G2[gold.region_month]
   G1 --> G3[gold.region_fiscal_year]
+  G2 --> G4[gold.region_month_features]
+  G4 --> M[forecast model<br/>MLflow, Unity Catalog]
+  M --> F[ml.unemployment_forecast]
 ```
 
 | Table | One row per | Rows |
@@ -42,9 +45,10 @@ flowchart LR
 | `gold.site_performance` | fiscal year and site: clients, outcomes, funding, cost and the regional labour market | 258 |
 | `gold.region_month` | month and geography, one column per characteristic | 2,268 |
 | `gold.region_fiscal_year` | economic region and fiscal year | 11 |
-| `gold.data_dictionary` | column of a silver or gold table | 139 |
+| `gold.region_month_features` | region and origin month: the model's feature table, with a primary key | 1,947 |
+| `gold.data_dictionary` | column of a silver or gold table | 157 |
 
-Across the twelve tables there are 50 data-quality rules.
+Across the thirteen tables there are 55 data-quality rules.
 
 ## First run in Databricks
 
@@ -87,6 +91,12 @@ Three things this run shows:
 
 Cost per assisted client in York, Halton and Stratford-Bruce Peninsula comes to about $400 to $475, against $1,600 to $3,200 everywhere else. Those three areas were in the first phase of Ontario's move to a new employment services model, with their new service system managers selected in April 2022, so the ministry's financial records for 2022-23 appear to cover only part of the year there. Every site carries its rollout phase (`est_phase`) so comparisons can be made within a phase. See [docs/data-profile.md](docs/data-profile.md).
 
+## The forecast
+
+A model forecasts each region's unemployment rate three months ahead. Over ten years of forecasts made the way they would have been at the time, it is 15% better than assuming the rate stays where it is (mean absolute error 0.875 against 1.034 percentage points). In three of those ten years it was no better, and it runs high in the north. The full account, including what it cannot do, is in [docs/model.md](docs/model.md).
+
+The model is only promoted if it beats that baseline by a set margin, and the scoring notebook loads it by alias, so a better version replaces it without a code change.
+
 ## What the rules catch today
 
 The published files are not clean, and the rules count exactly what the profile found:
@@ -105,11 +115,13 @@ Suppressed counts stay suppressed. The ministry hides counts of 5 or less; silve
 employment_lakehouse_pipeline/   the pipeline root folder, named after the pipeline
   transformations/   bronze.py, silver.py, gold.py: tables, inputs and rules (Lakeflow pipeline source)
   utilities/         the logic, as plain functions; rules.py; reference.py; dictionary.py
+forecasting/         the forecast model, MLflow tracking and table documentation, as plain Python
+ml/                  notebooks: train and register, score
 setup/               notebook that creates the schemas, volume and folders
 sql/                 validation queries run in the Databricks SQL editor
-tests/               unit tests, and a runner that executes the pipeline files locally
+tests/               unit tests, and runners that execute the pipeline files and the notebooks locally
 data/sample/         the published files, so the tests run anywhere
-docs/                data profile, decisions and screenshots of the pipeline run
+docs/                data profile, decisions, model card and screenshots of the pipeline runs
 ```
 
 ## Run the tests
@@ -121,7 +133,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-The tests run the real pipeline files end to end on the published data and compare the results with figures worked out separately in the data profile. They cannot check Databricks' own behaviour (Auto Loader's file tracking, rescue mode, how expectations are applied); that is checked by running the pipeline in the workspace.
+The tests run the real pipeline files and the real notebooks end to end on the published data, with local stand-ins for Auto Loader, Unity Catalog and the model registry, and compare the results with figures worked out separately. They cannot check Databricks' own behaviour (Auto Loader's file tracking, rescue mode, how expectations are applied, the Unity Catalog registry); that is checked by running in the workspace.
 
 ## Run it in Databricks
 

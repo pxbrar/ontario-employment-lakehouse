@@ -160,6 +160,26 @@ REGION_FISCAL_YEAR = {
     },
 }
 
+REGION_MONTH_FEATURES = {
+    "fail": {
+        "key_present": "geo_code IS NOT NULL AND ref_month IS NOT NULL",
+        # The whole point of the table: the target is always three months ahead.
+        "target_is_three_months_ahead": "target_month IS NOT NULL AND target_month = add_months(ref_month, 3)",
+        "no_missing_features": (
+            "unemployment_rate IS NOT NULL AND change_1_month IS NOT NULL AND change_3_months IS NOT NULL "
+            "AND change_12_months IS NOT NULL AND seasonal_change_last_year IS NOT NULL "
+            "AND gap_from_12_month_mean IS NOT NULL AND gap_from_province IS NOT NULL "
+            "AND province_change_3_months IS NOT NULL AND province_seasonal_change_last_year IS NOT NULL "
+            "AND participation_rate IS NOT NULL AND participation_change_12_months IS NOT NULL "
+            "AND employment_rate_change_3_months IS NOT NULL AND unemployment_rate_standard_error IS NOT NULL"
+        ),
+    },
+    "warn": {
+        "month_of_year_valid": "target_month_of_year IS NOT NULL AND target_month_of_year BETWEEN 1 AND 12",
+        "changes_plausible": "abs(coalesce(change_3_months, 0)) <= 25 AND abs(coalesce(change_12_months, 0)) <= 25",
+    },
+}
+
 DATA_DICTIONARY = {
     "fail": {
         "column_described": "description IS NOT NULL AND length(description) >= 12",

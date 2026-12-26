@@ -134,13 +134,26 @@ def run(spark, landing_root: str) -> dict:
 def _check_declared_schema(spark, ds: Dataset, df) -> None:
     """Lakeflow rejects an update when the query does not match the declared
     schema, so the same mismatch has to fail here."""
-    declared = spark.createDataFrame([], ds.schema).schema
+    columns, _, constraint = ds.schema.partition(", CONSTRAINT ")
+    declared = spark.createDataFrame([], columns).schema
     want = [(f.name, f.dataType.simpleString()) for f in declared.fields]
     got = [(f.name, f.dataType.simpleString()) for f in df.schema.fields]
     if want != got:
         raise SchemaMismatch(f"{ds.name}: declared {want} but the query returns {got}")
     if not all(f.metadata.get("comment") for f in declared.fields):
         raise SchemaMismatch(f"{ds.name}: a declared column has no comment")
+    if constraint:
+        # A primary key means every key column is filled in and the key is unique.
+        inside = constraint[constraint.index("(") + 1 : constraint.rindex(")")]
+        key = [part.split()[0] for part in inside.split(",")]
+        not_null = {f.name for f in declared.fields if not f.nullable}
+        if set(key) - not_null:
+            raise SchemaMismatch(f"{ds.name}: key columns {key} must be declared NOT NULL")
+        total = df.count()
+        filled = df.dropna(subset=key).count()
+        unique = df.select(*key).distinct().count()
+        if not total == filled == unique:
+            raise SchemaMismatch(f"{ds.name}: primary key {key} is not unique and complete ({total}, {filled}, {unique})")
 
 
 def _materialise(spark, ds: Dataset) -> dict:

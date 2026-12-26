@@ -1,3 +1,8 @@
-# Local tests only. The pipeline itself runs on Databricks serverless compute.
+# Local tests only. The pipeline and the notebooks run on Databricks serverless compute.
 pyspark==4.3.0
 pytest>=8
+pandas
+pyarrow
+scikit-learn
+matplotlib
+mlflow>=3

@@ -72,6 +72,28 @@ The labour force figures are three-month moving averages, so the windows ending 
 
 The Lakeflow editor renamed the root folder to match when the pipeline was renamed in the workspace. That left the workspace copy permanently different from the repository, and the next pull that touched those files stopped on delete-versus-modify conflicts. The repository now uses the same name, `employment_lakehouse_pipeline/`, so the Git folder in Databricks carries no local changes and a pull is always a fast-forward.
 
+## 18. The forecast is three months ahead
+
+The labour force figures are three-month moving averages, so next month's value shares two of its three months with this month's. Repeating the last value is off by 0.44 points one month ahead, about the survey's own standard error, and by about 1.0 point three months ahead. Three months is the first horizon where there is something to forecast.
+
+## 19. A model is promoted by rule, and used by alias
+
+The training notebook registers the best candidate every time, so there is a record. It only gets the `champion` alias if it beats the no-change baseline by 5% with and without the pandemic years. The scoring notebook loads `champion` and stops if there is none. Nobody edits a version number to release a model, and a model that does not beat the baseline cannot reach production by accident.
+
+## 20. Model code is a package; notebooks are thin
+
+`forecasting/` is plain pandas and scikit-learn with no Spark or MLflow in the modelling code. The notebooks read tables, call it and write tables. That is what lets the tests run the notebooks themselves outside Databricks.
+
+## 21. Forecast ranges come from past misses
+
+Each region's range is the 10th to 90th percentile of how far actual rates landed from the forecast in the backtest. It is not a statistical model of uncertainty, but it is honest about regions where the model is biased or the data is noisy, and it is easy to explain.
+
+## 22. The feature table has a primary key
+
+`gold.region_month_features` declares a primary key on region and month, with month as the time-series column. In Unity Catalog that makes it a feature table, and the key is checked locally as well: complete and unique.
+
 ## Planned, not built yet
 
-- **Forecast three months ahead.** The labour force figures are three-month moving averages, so next month's value shares two of its three months with this month's. Repeating the last value is off by 0.44 points one month ahead, about the survey's own standard error, and by 0.97 points three months ahead.
+- **Monitoring.** Score each forecast against the figure that is later published, by region, and compare with the baseline and the survey's standard error.
+- **One scheduled job.** Pipeline, then scoring, then monitoring.
+- **Statistical analysis in R** on the site table.
