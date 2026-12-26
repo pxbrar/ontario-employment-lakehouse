@@ -57,6 +57,8 @@ Row counts and rule results from the pipeline's own Tables panel (the panel roun
 
 The unmet rules are warnings on known defects in the published files, listed below. They are the same three the local tests expect.
 
+The queries in [sql/validate_silver_known_defects.sql](sql/validate_silver_known_defects.sql) list the sites behind the two `es_site` warnings: 4 with no financial record and 12 with no valid postal code.
+
 ## What the rules catch today
 
 The published files are not clean, and the rules count exactly what the profile found:
@@ -76,6 +78,7 @@ pipeline/
   transformations/   bronze.py, silver.py: tables, inputs and rules (Lakeflow pipeline source)
   utilities/         the logic, as plain functions; rules.py; reference.py
 setup/               notebook that creates the schemas, volume and folders
+sql/                 validation queries run in the Databricks SQL editor
 tests/               unit tests, and a runner that executes the pipeline files locally
 data/sample/         the published files, so the tests run anywhere
 docs/                data profile, decisions and screenshots of the pipeline run
@@ -98,7 +101,7 @@ Free Edition is enough. Create a catalog named `employment_lakehouse`, clone thi
 
 ## How it was built
 
-I planned this project with an AI coding assistant (Claude) and approved the design and each change to it. The pipeline code, rules and tests were written by the assistant. I set up the Databricks workspace (catalog, schemas and landing volume), loaded the source files, configured the pipeline against this repository and ran it.
+I planned this project with an AI coding assistant (Claude) and approved the design and each change to it. The pipeline code, rules and tests were written by the assistant. I set up the Databricks workspace (catalog, schemas and landing volume), loaded the source files, configured the pipeline against this repository, ran it, and checked the results with the queries in `sql/`.
 
 ## Sources
 
