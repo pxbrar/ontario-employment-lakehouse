@@ -6,7 +6,7 @@ import pytest
 from pyspark.sql import SparkSession
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "pipeline"))
+sys.path.insert(0, str(ROOT / "employment_lakehouse_pipeline"))
 sys.path.insert(0, str(ROOT / "tests"))
 
 # The repository carries the published ES files and a cut-down labour force

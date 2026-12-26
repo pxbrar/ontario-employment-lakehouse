@@ -68,6 +68,10 @@ The funding documentation gives per-client rates for the two flow-through budget
 
 The labour force figures are three-month moving averages, so the windows ending in June, September, December and March cover a fiscal year exactly once. The annual figure is their mean and is NULL if any of the four is missing, so a partial year never passes as a full one.
 
+## 17. The pipeline folder is named after the pipeline
+
+The Lakeflow editor renamed the root folder to match when the pipeline was renamed in the workspace. That left the workspace copy permanently different from the repository, and the next pull that touched those files stopped on delete-versus-modify conflicts. The repository now uses the same name, `employment_lakehouse_pipeline/`, so the Git folder in Databricks carries no local changes and a pull is always a fast-forward.
+
 ## Planned, not built yet
 
 - **Forecast three months ahead.** The labour force figures are three-month moving averages, so next month's value shares two of its three months with this month's. Repeating the last value is off by 0.44 points one month ahead, about the survey's own standard error, and by 0.97 points three months ahead.

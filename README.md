@@ -90,7 +90,7 @@ Suppressed counts stay suppressed. The ministry hides counts of 5 or less; silve
 ## Layout
 
 ```
-pipeline/
+employment_lakehouse_pipeline/   the pipeline root folder, named after the pipeline
   transformations/   bronze.py, silver.py, gold.py: tables, inputs and rules (Lakeflow pipeline source)
   utilities/         the logic, as plain functions; rules.py; reference.py; dictionary.py
 setup/               notebook that creates the schemas, volume and folders
@@ -113,7 +113,7 @@ The tests run the real pipeline files end to end on the published data and compa
 
 ## Run it in Databricks
 
-Free Edition is enough. Create a catalog named `employment_lakehouse`, clone this repository as a Git folder, run `setup/00_create_schemas_and_volume`, upload the files, then create an ETL pipeline with `pipeline/` as its root folder and `employment_lakehouse` as its default catalog.
+Free Edition is enough. Create a catalog named `employment_lakehouse`, clone this repository as a Git folder, run `setup/00_create_schemas_and_volume`, upload the files, then create an ETL pipeline named `employment_lakehouse_pipeline` with `employment_lakehouse_pipeline/` as its root folder, `employment_lakehouse_pipeline/transformations` as its source code path and `employment_lakehouse` as its default catalog.
 
 ## How it was built
 

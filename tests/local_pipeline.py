@@ -1,6 +1,6 @@
 """Run the pipeline's own source files outside Databricks.
 
-Lakeflow reads the files in pipeline/transformations, collects the functions
+Lakeflow reads the files in employment_lakehouse_pipeline/transformations, collects the functions
 decorated with @dp.table and @dp.materialized_view, and runs them. This module
 does the same thing locally with three stand-ins:
 
@@ -25,7 +25,7 @@ from pyspark.errors import AnalysisException
 from pyspark.sql import functions as F
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-PIPELINE = ROOT / "pipeline"
+PIPELINE = ROOT / "employment_lakehouse_pipeline"
 SCHEMAS = ["bronze", "silver", "gold"]
 
 
