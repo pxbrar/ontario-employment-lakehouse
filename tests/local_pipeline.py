@@ -36,9 +36,14 @@ class Dataset:
     fn: object
     comment: str
     expectations: list = field(default_factory=list)  # (policy, rule name, condition)
+    schema: str = ""  # declared schema (SQL), if the table has one
 
 
 class ExpectationFailed(Exception):
+    pass
+
+
+class SchemaMismatch(Exception):
     pass
 
 
@@ -46,9 +51,11 @@ def _recording_module(registry: list):
     dp = types.ModuleType("pyspark.pipelines")
 
     def dataset(kind):
-        def factory(name=None, comment=None, **_ignored):
+        def factory(name=None, comment=None, schema=None, **_ignored):
             def wrap(fn):
-                registry.append(Dataset(name or fn.__name__, kind, fn, comment or "", list(getattr(fn, "_rules", []))))
+                registry.append(
+                    Dataset(name or fn.__name__, kind, fn, comment or "", list(getattr(fn, "_rules", [])), schema or "")
+                )
                 return fn
 
             return wrap
@@ -124,8 +131,22 @@ def run(spark, landing_root: str) -> dict:
             del pyspark.pipelines
 
 
+def _check_declared_schema(spark, ds: Dataset, df) -> None:
+    """Lakeflow rejects an update when the query does not match the declared
+    schema, so the same mismatch has to fail here."""
+    declared = spark.createDataFrame([], ds.schema).schema
+    want = [(f.name, f.dataType.simpleString()) for f in declared.fields]
+    got = [(f.name, f.dataType.simpleString()) for f in df.schema.fields]
+    if want != got:
+        raise SchemaMismatch(f"{ds.name}: declared {want} but the query returns {got}")
+    if not all(f.metadata.get("comment") for f in declared.fields):
+        raise SchemaMismatch(f"{ds.name}: a declared column has no comment")
+
+
 def _materialise(spark, ds: Dataset) -> dict:
     df = ds.fn()
+    if ds.schema:
+        _check_declared_schema(spark, ds, df)
     rules = {}
     if ds.expectations:
         checks = []
@@ -146,4 +167,10 @@ def _materialise(spark, ds: Dataset) -> dict:
             if policy == "drop":
                 df = df.where(F.expr(condition))
     df.write.mode("overwrite").saveAsTable(ds.name)
-    return {"kind": ds.kind, "comment": ds.comment, "rows": spark.read.table(ds.name).count(), "rules": rules}
+    return {
+        "kind": ds.kind,
+        "comment": ds.comment,
+        "schema": ds.schema,
+        "rows": spark.read.table(ds.name).count(),
+        "rules": rules,
+    }

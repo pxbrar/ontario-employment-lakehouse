@@ -212,7 +212,7 @@ def test_no_rule_can_evaluate_to_null(pipeline):
 
 
 def test_every_table_has_rules_and_a_description(pipeline):
-    assert len(pipeline) == 8
+    assert len(pipeline) == 12
     for name, info in pipeline.items():
         assert info["rules"], name
         assert len(info["comment"]) > 40, name

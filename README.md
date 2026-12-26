@@ -8,8 +8,8 @@ The goal is a pipeline someone could run in production: files land, each layer h
 
 | Stage | What | State |
 |---|---|---|
-| 1 | Bronze and silver: ingestion, cleaning, 31 data-quality rules (37 checks across 8 tables) | Running in Databricks Free Edition. First full run on 26 December 2026: eight tables, no errors, and the rules flagged the same three defects as the local tests. |
-| 2 | Gold: site performance mart, regional series, data dictionary | Planned |
+| 1 | Bronze and silver: ingestion, cleaning and data-quality rules | Running in Databricks Free Edition. First full run on 26 December 2026: eight tables, no errors, and the rules flagged the same three defects as the local tests. |
+| 2 | Gold: site performance, regional series, regional roll-up and a data dictionary that is also the column comments in Unity Catalog | Code written and tested locally on the published files. Not yet run in Databricks. |
 | 3 | Regional unemployment forecast, tracked and registered | Planned |
 | 4 | Scoring, forecast monitoring, dashboard, scheduled job | Planned |
 | 5 | Statistical analysis in R | Planned |
@@ -25,6 +25,12 @@ flowchart LR
   BR --> S2[silver.es_outcome_count]
   BR --> S3[silver.es_funding]
   BR --> S4[silver.lfs_region_month]
+  S1 --> G1[gold.site_performance]
+  S2 --> G1
+  S3 --> G1
+  S4 --> G1
+  S4 --> G2[gold.region_month]
+  G1 --> G3[gold.region_fiscal_year]
 ```
 
 | Table | One row per | Rows |
@@ -33,6 +39,12 @@ flowchart LR
 | `silver.es_outcome_count` | site, client group, timepoint and outcome | 9,906 |
 | `silver.es_funding` | site and budget line with money on it | 765 |
 | `silver.lfs_region_month` | month, geography and characteristic | 22,680 |
+| `gold.site_performance` | fiscal year and site: clients, outcomes, funding, cost and the regional labour market | 258 |
+| `gold.region_month` | month and geography, one column per characteristic | 2,268 |
+| `gold.region_fiscal_year` | economic region and fiscal year | 11 |
+| `gold.data_dictionary` | column of a silver or gold table | 139 |
+
+Across the twelve tables there are 50 data-quality rules.
 
 ## First run in Databricks
 
@@ -59,6 +71,10 @@ The unmet rules are warnings on known defects in the published files, listed bel
 
 The queries in [sql/validate_silver_known_defects.sql](sql/validate_silver_known_defects.sql) list the sites behind the two `es_site` warnings: 4 with no financial record and 12 with no valid postal code.
 
+## A finding that changes how the cost figures are read
+
+Cost per assisted client in York, Halton and Stratford-Bruce Peninsula comes to about $400 to $475, against $1,600 to $3,200 everywhere else. Those three areas were in the first phase of Ontario's move to a new employment services model, with their new service system managers selected in April 2022, so the ministry's financial records for 2022-23 appear to cover only part of the year there. Every site carries its rollout phase (`est_phase`) so comparisons can be made within a phase. See [docs/data-profile.md](docs/data-profile.md).
+
 ## What the rules catch today
 
 The published files are not clean, and the rules count exactly what the profile found:
@@ -75,8 +91,8 @@ Suppressed counts stay suppressed. The ministry hides counts of 5 or less; silve
 
 ```
 pipeline/
-  transformations/   bronze.py, silver.py: tables, inputs and rules (Lakeflow pipeline source)
-  utilities/         the logic, as plain functions; rules.py; reference.py
+  transformations/   bronze.py, silver.py, gold.py: tables, inputs and rules (Lakeflow pipeline source)
+  utilities/         the logic, as plain functions; rules.py; reference.py; dictionary.py
 setup/               notebook that creates the schemas, volume and folders
 sql/                 validation queries run in the Databricks SQL editor
 tests/               unit tests, and a runner that executes the pipeline files locally

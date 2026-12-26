@@ -59,6 +59,7 @@ ES_SITE = {
             f"catchment_area IS NOT NULL AND catchment_area IN {_in(ref.CATCHMENT_TO_ECONOMIC_REGION)}"
         ),
         "economic_region_mapped": "economic_region_code IS NOT NULL",
+        "rollout_phase_known": "est_phase IS NOT NULL",
         "has_outcomes": "in_outcomes",
         "has_financials": "in_financials",
         "valid_postal_code": "NOT in_financials OR postal_code IS NOT NULL",
@@ -94,5 +95,73 @@ LFS_REGION_MONTH = {
             "unit IS NULL OR unit <> 'percent' OR estimate IS NULL OR estimate BETWEEN 0 AND 100"
         ),
         "standard_error_not_negative": "coalesce(standard_error, 0) >= 0",
+    },
+}
+
+SITE_PERFORMANCE = {
+    "fail": {
+        "site_id_present": "sds_id IS NOT NULL",
+    },
+    "warn": {
+        # Where all six exit outcomes were published they must add up to the
+        # number of assisted clients. A mismatch means the file is inconsistent.
+        "exit_outcomes_add_up": (
+            "exit_cells_published < 6 OR assisted_clients IS NULL "
+            "OR coalesce(exit_total_published, -1) = assisted_clients"
+        ),
+        "rates_between_0_and_1": (
+            "coalesce(employment_rate_at_exit, 0) BETWEEN 0 AND 1 "
+            "AND coalesce(employed_or_training_rate_at_exit, 0) BETWEEN 0 AND 1 "
+            "AND coalesce(follow_up_rate_at_3_months, 0) BETWEEN 0 AND 1 "
+            "AND coalesce(employment_rate_at_3_months, 0) BETWEEN 0 AND 1 "
+            "AND coalesce(social_assistance_share, 0) BETWEEN 0 AND 1"
+        ),
+        "spend_within_allocation": "coalesce(spend_rate, 0) BETWEEN 0 AND 1",
+        "costs_not_negative": (
+            "coalesce(cost_per_assisted_client, 0) >= 0 AND coalesce(cost_per_client_employed_at_exit, 0) >= 0"
+        ),
+        "regional_context_present": "region_unemployment_rate IS NOT NULL",
+        "target_basis_recognised": (
+            "implied_target_basis IN ('flow_through_lines_agree', 'flow_through_lines_disagree', 'no_financial_record')"
+        ),
+    },
+}
+
+REGION_MONTH = {
+    "fail": {
+        "valid_month": "ref_month IS NOT NULL",
+        "geography_present": "geo_code IS NOT NULL",
+    },
+    "warn": {
+        "unemployment_rate_present": "unemployment_rate IS NOT NULL",
+        "rates_between_0_and_100": (
+            "coalesce(unemployment_rate, 0) BETWEEN 0 AND 100 "
+            "AND coalesce(employment_rate, 0) BETWEEN 0 AND 100 "
+            "AND coalesce(participation_rate, 0) BETWEEN 0 AND 100"
+        ),
+        # Employed plus unemployed is the labour force, to within rounding of the
+        # published figures (each is rounded to the nearest hundred people).
+        "labour_force_adds_up": (
+            "labour_force_thousands IS NULL OR employment_thousands IS NULL OR unemployment_thousands IS NULL "
+            "OR abs(labour_force_thousands - employment_thousands - unemployment_thousands) <= 0.2"
+        ),
+    },
+}
+
+REGION_FISCAL_YEAR = {
+    "fail": {
+        "region_present": "economic_region_code IS NOT NULL",
+    },
+    "warn": {
+        "region_named": "economic_region IS NOT NULL",
+        "rate_between_0_and_1": "coalesce(employment_rate_at_exit, 0) BETWEEN 0 AND 1",
+        "coverage_consistent": "sites_with_published_clients <= sites AND sites_with_financials <= sites",
+        "regional_context_present": "region_unemployment_rate IS NOT NULL",
+    },
+}
+
+DATA_DICTIONARY = {
+    "fail": {
+        "column_described": "description IS NOT NULL AND length(description) >= 12",
     },
 }

@@ -48,7 +48,26 @@ Twelve sites were published without the first letter of the postal code. The let
 
 Databricks reports the four silver materialized views as "Full recompute" rather than incremental. That follows from decision 5: picking the newest file per key is a window over the whole bronze table. At this size (the largest bronze table is about 400,000 rows and a refresh takes seconds) a full recompute is the simpler and safer choice. If the tables grew, the first change would be to apply the newest-file rule with a change-data-capture flow in the pipeline instead of a window.
 
+## 12. The data dictionary is code, and it is the table schema
+
+`utilities/dictionary.py` lists every silver and gold column once, with its type and meaning. Each table declares that list as its schema, so the descriptions become column comments in Unity Catalog; the same list fills `gold.data_dictionary`; and a test fails if a table gains, loses or retypes a column without the dictionary changing. A dictionary kept in a separate document goes stale the first time someone adds a column.
+
+## 13. The three-month employment rate is measured over clients with a known outcome
+
+About half of assisted clients have no recorded or known outcome at three months. Dividing by all assisted clients would mostly measure follow-up effort, so `employment_rate_at_3_months` divides by clients with a known outcome and `follow_up_rate_at_3_months` is published beside it. A site with a high rate and low follow-up should be read with care.
+
+## 14. The implied client target is derived, flagged and never called the contracted target
+
+The funding documentation gives per-client rates for the two flow-through budget lines ($190 and $10), so a target can be worked back from the allocation. It is only given where both lines produce the same number (228 of 254 sites); where they disagree it is NULL with the reason in `implied_target_basis`.
+
+## 15. Every site carries its rollout phase
+
+`est_phase` comes from the ministry's published rollout table. It is there because the 2022-23 financial records for three Phase 1 areas appear to cover only part of the year (see the data profile), which makes cost comparisons across phases misleading.
+
+## 16. An annual regional rate needs all four quarters
+
+The labour force figures are three-month moving averages, so the windows ending in June, September, December and March cover a fiscal year exactly once. The annual figure is their mean and is NULL if any of the four is missing, so a partial year never passes as a full one.
+
 ## Planned, not built yet
 
 - **Forecast three months ahead.** The labour force figures are three-month moving averages, so next month's value shares two of its three months with this month's. Repeating the last value is off by 0.44 points one month ahead, about the survey's own standard error, and by 0.97 points three months ahead.
-- **Implied client target.** The funding documentation gives per-client rates for the two flow-through budget lines, so a site's target can be worked back from its allocation. The two lines agree at 228 of 254 sites. It will be carried with a flag and never called the contracted target.

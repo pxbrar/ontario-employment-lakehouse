@@ -92,3 +92,51 @@ The contextual documentation for both datasets was read as well and is quoted wh
 - Eleven catchment areas carry the name of an economic region.
 - The other four (Durham, York, Halton and Peel) sit inside the Toronto economic region, with one exception: Statistics Canada places Burlington in Hamilton-Niagara Peninsula. Three Halton sites are in Burlington (3086A, 4150C, 4159B), so the mapping is by catchment area with a city-level override.
 - Fiscal 2022-23 unemployment rate per region is the mean of the four non-overlapping windows ending June, September, December 2022 and March 2023.
+
+## Rollout phases and what they do to the 2022-23 numbers
+
+Found on 26 December 2026 while checking the gold tables. Cost per assisted client by catchment area (approved expenditure over assisted clients, sites with both):
+
+| Catchment area | Rollout phase | Sites | Cost per assisted client | Median implied-target attainment |
+|---|---|---|---|---|
+| York | Phase 1 | 11 | $398 | 3.19 |
+| Halton | Phase 1 | 8 | $468 | 2.41 |
+| Stratford-Bruce Peninsula | Phase 1 | 11 | $473 | 2.77 |
+| Hamilton-Niagara Peninsula | Prototype | 1 | $1,593 | 1.04 |
+| Kitchener-Waterloo-Barrie | Phase 2 | 30 | $2,087 | 0.55 |
+| Toronto | Phase 3 | 64 | $2,132 | 0.77 |
+| Ottawa | Phase 2 | 24 | $2,195 | 0.68 |
+| London | Phase 2 | 18 | $2,248 | 0.57 |
+| Kingston-Pembroke | Phase 1 | 16 | $2,250 | 0.82 |
+| Durham | Phase 2 | 14 | $2,252 | 0.60 |
+| Windsor-Sarnia | Phase 2 | 18 | $2,371 | 0.51 |
+| Northeast | Phase 3 | 28 | $2,459 | 0.81 |
+| Muskoka-Kawarthas | Prototype | 1 | $2,497 | 0.76 |
+| Northwest | Phase 3 | 11 | $3,198 | 0.62 |
+
+Three areas stand apart: about a fifth of the cost per client, and two to three times as many clients as their funding implies.
+
+What the ministry has published about the rollout (Employment Ontario Partners' Gateway):
+
+- Peel, Hamilton-Niagara and Muskoka-Kawarthas were the prototype areas and were already under the new model. That accounts for their five sites in this dataset.
+- Phase 1 was York, Halton, Stratford-Bruce Peninsula and Kingston-Pembroke, with service system manager agreements to be finalized by April 2022.
+- Stratford-Bruce Peninsula's planning and transition period ran April 2022 to March 2023. Kingston-Pembroke's manager was announced in September 2022 and its period ran to September 2023.
+- Phase 2 was Durham, London, Windsor-Sarnia, Kitchener-Waterloo-Barrie and Ottawa (managers selected February 2023). Phase 3 was Toronto, Northeast and Northwest.
+- The ministry's own description of the catchment areas says the Toronto economic region takes in Toronto, Peel, Halton, York and Durham, which is the mapping used here.
+
+Reading: the three low-cost areas are the Phase 1 areas whose managers were in place from the start of the fiscal year, and Kingston-Pembroke, whose manager came later, looks like everywhere else. That fits the financial dataset holding only the part of the year before agreements moved to the new managers, while the outcome dataset counts every plan closed in the year. The dataset's documentation does not say this, so it is recorded as the likely explanation, not a confirmed one.
+
+Consequence: cost per client and implied-target attainment are not comparable between those three areas and the rest. Every site carries `est_phase`, and a test pins the pattern so a change in a later year is noticed.
+
+Sources:
+
+- Province-wide rollout table: https://eopg.labour.gov.on.ca/?p=4955
+- 2022-23 business planning memo, 16 December 2021: https://eopg.labour.gov.on.ca/wp-content/uploads/2025/01/eo-memo-2022-2023-business-planning-en.pdf
+- Selection of Phase 2 service system managers, 9 February 2023: https://eopg.labour.gov.on.ca/wp-content/uploads/2025/01/est-adm-memo-eo-network-phase-2-ssm-selection-en.pdf
+- Phase 3 questions and answers: https://www.tcu.gov.on.ca/eng/eopg/publications/est-qs-as-request-for-qualification-phase-3-en.pdf
+
+## Other facts found while building gold
+
+- Two sites have an allocation and no approved expenditure on any budget line: 4110A (Sioux Lookout) and 4332A (Kettle and Stony Point). Their cost and spend figures are NULL.
+- The implied client target is available for 228 sites, withheld for 26 where the two funding lines disagree, and not applicable for the 4 with no financial record.
+- 253 of 258 sites have an employment rate at exit. The other five had the assisted count or the employed count suppressed.

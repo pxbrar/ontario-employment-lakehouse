@@ -102,6 +102,7 @@ def sites(table1: DataFrame, financials: DataFrame) -> DataFrame:
         F.coalesce(lookup(ref.PROVIDER_NAME_CORRECTIONS, provider_id), clean_text("f_sp_name")).alias("provider_name"),
         clean_text("o_sector").alias("sector"),
         catchment.alias("catchment_area"),
+        lookup(ref.EST_PHASE, catchment).alias("est_phase"),
         region_code.alias("economic_region_code"),
         lookup(ref.ECONOMIC_REGIONS, region_code).alias("economic_region"),
         F.when(region_code.isNull(), None)

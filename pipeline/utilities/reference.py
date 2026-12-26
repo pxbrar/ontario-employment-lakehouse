@@ -83,6 +83,30 @@ CATCHMENT_TO_ECONOMIC_REGION = {
     "Northwest": "3595",
 }
 
+# Rollout phase of Employment Services Transformation (now Integrated Employment
+# Services) for each catchment area. Source: the ministry's province-wide rollout
+# table and Assistant Deputy Minister memos on the Employment Ontario Partners'
+# Gateway (eopg.labour.gov.on.ca). The phase matters when reading 2022-23 figures:
+# the prototype areas had already moved to the new model, and the Phase 1 areas
+# were in their planning and transition period during the year.
+EST_PHASE = {
+    "Peel": "prototype",
+    "Hamilton-Niagara Peninsula": "prototype",
+    "Muskoka-Kawarthas": "prototype",
+    "York": "phase_1",
+    "Halton": "phase_1",
+    "Stratford-Bruce Peninsula": "phase_1",
+    "Kingston-Pembroke": "phase_1",
+    "Durham": "phase_2",
+    "London": "phase_2",
+    "Windsor-Sarnia": "phase_2",
+    "Kitchener-Waterloo-Barrie": "phase_2",
+    "Ottawa": "phase_2",
+    "Toronto": "phase_3",
+    "Northeast": "phase_3",
+    "Northwest": "phase_3",
+}
+
 # The one place the two geographies disagree: Statistics Canada puts the City of
 # Burlington in Hamilton-Niagara Peninsula, while the ministry puts Burlington
 # sites in the Halton catchment area.
