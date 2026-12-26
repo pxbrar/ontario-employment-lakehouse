@@ -44,6 +44,10 @@ Five site names and four provider names lost accented letters or dashes in the p
 
 Twelve sites were published without the first letter of the postal code. The letter could be guessed from the city, but a guess stored as data looks the same as a fact. The value is NULL and the `valid_postal_code` rule counts it.
 
+## 11. Silver views recompute in full on each run
+
+Databricks reports the four silver materialized views as "Full recompute" rather than incremental. That follows from decision 5: picking the newest file per key is a window over the whole bronze table. At this size (the largest bronze table is about 400,000 rows and a refresh takes seconds) a full recompute is the simpler and safer choice. If the tables grew, the first change would be to apply the newest-file rule with a change-data-capture flow in the pipeline instead of a window.
+
 ## Planned, not built yet
 
 - **Forecast three months ahead.** The labour force figures are three-month moving averages, so next month's value shares two of its three months with this month's. Repeating the last value is off by 0.44 points one month ahead, about the survey's own standard error, and by 0.97 points three months ahead.

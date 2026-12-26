@@ -4,11 +4,11 @@ A Databricks lakehouse built on two public sources: Employment Service results t
 
 The goal is a pipeline someone could run in production: files land, each layer has rules, a new or corrected file is handled without a rebuild, and every number traces back to the file it came from.
 
-## Status (25 December 2026)
+## Status (26 December 2026)
 
 | Stage | What | State |
 |---|---|---|
-| 1 | Bronze and silver: ingestion, cleaning, 31 data-quality rules (37 checks across 8 tables) | Code written and tested locally on the published files. Not yet run in Databricks. |
+| 1 | Bronze and silver: ingestion, cleaning, 31 data-quality rules (37 checks across 8 tables) | Running in Databricks Free Edition. First full run on 26 December 2026: eight tables, no errors, and the rules flagged the same three defects as the local tests. |
 | 2 | Gold: site performance mart, regional series, data dictionary | Planned |
 | 3 | Regional unemployment forecast, tracked and registered | Planned |
 | 4 | Scoring, forecast monitoring, dashboard, scheduled job | Planned |
@@ -34,6 +34,29 @@ flowchart LR
 | `silver.es_funding` | site and budget line with money on it | 765 |
 | `silver.lfs_region_month` | month, geography and characteristic | 22,680 |
 
+## First run in Databricks
+
+The pipeline reads the four landing folders with Auto Loader, writes four bronze streaming tables and builds four silver materialized views.
+
+![Pipeline graph: four landing folders feed four bronze tables, which feed four silver tables](docs/screenshots/pipeline-graph.png)
+
+Row counts and rule results from the pipeline's own Tables panel (the panel rounds large counts):
+
+![Tables panel: eight tables, all succeeded, with expectations met and unmet](docs/screenshots/pipeline-tables.png)
+
+| Table | Rows shown | Rules |
+|---|---|---|
+| `bronze.es_outcomes_site` | 258 | 2 met |
+| `bronze.es_outcomes_site_sa` | 504 | 2 met |
+| `bronze.es_financials` | 1.3K | 2 met |
+| `bronze.lfs_economic_region` | 402K | 2 met |
+| `silver.es_site` | 258 | 9 met, 2 unmet (no financial record; invalid postal code) |
+| `silver.es_outcome_count` | 9.9K | 6 met |
+| `silver.es_funding` | 765 | 5 met, 1 unmet (allocation with no approved expenditure) |
+| `silver.lfs_region_month` | 23K | 6 met |
+
+The unmet rules are warnings on known defects in the published files, listed below. They are the same three the local tests expect.
+
 ## What the rules catch today
 
 The published files are not clean, and the rules count exactly what the profile found:
@@ -55,7 +78,7 @@ pipeline/
 setup/               notebook that creates the schemas, volume and folders
 tests/               unit tests, and a runner that executes the pipeline files locally
 data/sample/         the published files, so the tests run anywhere
-docs/                data profile and decisions
+docs/                data profile, decisions and screenshots of the pipeline run
 ```
 
 ## Run the tests
@@ -75,7 +98,7 @@ Free Edition is enough. Create a catalog named `employment_lakehouse`, clone thi
 
 ## How it was built
 
-I planned this project with an AI coding assistant (Claude) and approved the design and each change to it. The pipeline code, rules and tests were written by the assistant.
+I planned this project with an AI coding assistant (Claude) and approved the design and each change to it. The pipeline code, rules and tests were written by the assistant. I set up the Databricks workspace (catalog, schemas and landing volume), loaded the source files, configured the pipeline against this repository and ran it.
 
 ## Sources
 
