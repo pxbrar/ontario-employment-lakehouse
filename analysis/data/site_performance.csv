@@ -1,0 +1,259 @@
+sds_id,sector,catchment_area,est_phase,economic_region,region_unemployment_rate,assisted_clients,employed_at_exit,social_assistance_share
+3000C,Private for Profit,Toronto,phase_3,Toronto,5.93,1490,1044,0.1436
+3000F,Private for Profit,Durham,phase_2,Toronto,5.93,623,421,0.1059
+3000G,Private for Profit,Toronto,phase_3,Toronto,5.93,539,376,0.2709
+3000H,Private for Profit,Toronto,phase_3,Toronto,5.93,543,378,0.2947
+3000J,Private for Profit,Durham,phase_2,Toronto,5.93,543,378,0.1547
+3000K,Private for Profit,York,phase_1,Toronto,5.93,924,521,0.0887
+3000M,Private for Profit,York,phase_1,Toronto,5.93,719,460,0.1127
+3000N,Private for Profit,Halton,phase_1,Toronto,5.93,705,467,0.0539
+3000Q,Private for Profit,Stratford-Bruce Peninsula,phase_1,Stratford-Bruce Peninsula,4.2,898,581,0.2628
+3001B,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,1080,739,0.1278
+3001C,Not For Profit Agency,York,phase_1,Toronto,5.93,467,279,0.1242
+3001E,Not For Profit Agency,Peel,prototype,Toronto,5.93,,,
+3001F,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,392,253,0.2653
+3002D,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,585,401,0.1487
+3002E,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,1209,837,
+3002F,Not For Profit Agency,York,phase_1,Toronto,5.93,1018,557,0.0697
+3002G,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,412,285,0.1578
+3002H,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,313,214,
+3007C,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,848,585,0.0672
+3007D,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,894,645,0.0761
+3007E,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,948,632,0.0802
+3007F,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,1107,763,0.1102
+3007H,Not For Profit Agency,York,phase_1,Toronto,5.93,704,468,0.1151
+3007I,Not For Profit Agency,Durham,phase_2,Toronto,5.93,291,202,0.0756
+3007J,Not For Profit Agency,Durham,phase_2,Toronto,5.93,356,249,0.1067
+3011A,Private for Profit,Durham,phase_2,Toronto,5.93,449,313,0.1002
+3011C,Private for Profit,Ottawa,phase_2,Ottawa,4.05,338,191,
+3011D,Private for Profit,Durham,phase_2,Toronto,5.93,209,143,0.1292
+3011F,Private for Profit,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,208,148,0.25
+3011H,Private for Profit,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,372,251,0.2446
+3011I,Private for Profit,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,198,130,0.0808
+3011J,Private for Profit,Northeast,phase_3,Northeast,4.55,105,77,0.3238
+3011K,Private for Profit,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,313,216,0.1182
+3011L,Private for Profit,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,108,77,0.1759
+3011M,Private for Profit,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,87,66,
+3016A,Not For Profit Agency,Northeast,phase_3,Northeast,4.55,1503,1100,0.2522
+3053B,Not For Profit Agency,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,308,231,0.1104
+3084B,Not For Profit Agency,London,phase_2,London,5.3,403,291,0.2407
+3086A,Not For Profit Agency,Halton,phase_1,Hamilton-Niagara Peninsula,4.9,386,261,0.0699
+3086C,Not For Profit Agency,Halton,phase_1,Toronto,5.93,433,292,
+3086D,Not For Profit Agency,Halton,phase_1,Toronto,5.93,329,196,0.0669
+3114B,Not For Profit Agency,London,phase_2,London,5.3,704,494,0.2827
+3114C,Not For Profit Agency,London,phase_2,London,5.3,235,187,0.1957
+3138B,Not For Profit Agency,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,1043,721,0.1649
+3138C,Not For Profit Agency,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,962,665,0.1081
+3163A,Not For Profit Agency,Northwest,phase_3,Northwest,4.6,329,260,0.1702
+3180A,Municipal Government,Halton,phase_1,Toronto,5.93,200,165,
+3240A,College,Northeast,phase_3,Northeast,4.55,724,506,0.2956
+3240B,College,Northeast,phase_3,Northeast,4.55,244,174,0.2746
+3275B,Not For Profit Agency,London,phase_2,London,5.3,536,377,0.209
+3300A,Not For Profit Agency,Northeast,phase_3,Northeast,4.55,130,84,0.1538
+3349B,Not For Profit Agency,London,phase_2,London,5.3,271,164,0.4945
+3492D,Municipal Government,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,980,674,0.4643
+3704A,Not For Profit Agency,Ottawa,phase_2,Ottawa,4.05,362,258,0.0829
+3708A,Not For Profit Agency,Ottawa,phase_2,Ottawa,4.05,807,554,0.1648
+3711A,Municipal Government,Ottawa,phase_2,Ottawa,4.05,779,327,0.6906
+3714A,College,Kingston-Pembroke,phase_1,Kingston-Pembroke,4.58,497,349,0.2555
+3714B,College,Ottawa,phase_2,Ottawa,4.05,331,251,0.2568
+3714I,College,Kingston-Pembroke,phase_1,Kingston-Pembroke,4.58,251,195,0.1355
+3718A,Not For Profit Agency,Ottawa,phase_2,Ottawa,4.05,604,426,0.1159
+3725A,Not For Profit Agency,Kingston-Pembroke,phase_1,Kingston-Pembroke,4.58,224,158,0.1027
+3731A,Not For Profit Agency,Ottawa,phase_2,Ottawa,4.05,868,603,0.2719
+3731B,Not For Profit Agency,Ottawa,phase_2,Ottawa,4.05,93,64,
+3735A,Not For Profit Agency,Ottawa,phase_2,Ottawa,4.05,727,509,0.2834
+3738A,Private for Profit,Ottawa,phase_2,Ottawa,4.05,160,119,0.2875
+3738B,Private for Profit,Ottawa,phase_2,Ottawa,4.05,156,108,0.1538
+3744A,Not For Profit Agency,Kingston-Pembroke,phase_1,Kingston-Pembroke,4.58,483,338,0.3023
+3751A,Not For Profit Agency,Ottawa,phase_2,Ottawa,4.05,909,625,0.1045
+3751B,Not For Profit Agency,Ottawa,phase_2,Ottawa,4.05,310,214,0.1161
+3755A,Not For Profit Agency,Ottawa,phase_2,Ottawa,4.05,759,524,
+3755B,Not For Profit Agency,Ottawa,phase_2,Ottawa,4.05,1151,801,0.0947
+3770A,Not For Profit Agency,Kingston-Pembroke,phase_1,Kingston-Pembroke,4.58,552,389,0.2011
+3770B,Not For Profit Agency,Kingston-Pembroke,phase_1,Kingston-Pembroke,4.58,187,155,0.2299
+3770C,Not For Profit Agency,Kingston-Pembroke,phase_1,Kingston-Pembroke,4.58,293,209,0.2526
+3775A,College,Kingston-Pembroke,phase_1,Kingston-Pembroke,4.58,317,233,0.2145
+3775B,College,Kingston-Pembroke,phase_1,Kingston-Pembroke,4.58,277,171,0.2166
+3779A,College,Ottawa,phase_2,Ottawa,4.05,384,225,
+3779B,College,Ottawa,phase_2,Ottawa,4.05,93,70,
+3783A,Private for Profit,Ottawa,phase_2,Ottawa,4.05,216,127,0.1528
+3786A,Not For Profit Agency,Kingston-Pembroke,phase_1,Kingston-Pembroke,4.58,369,247,0.29
+3793A,Not For Profit Agency,Ottawa,phase_2,Ottawa,4.05,641,468,0.2215
+3801A,Not For Profit Agency,Kingston-Pembroke,phase_1,Kingston-Pembroke,4.58,733,506,0.206
+3801B,Not For Profit Agency,Ottawa,phase_2,Ottawa,4.05,181,130,0.1492
+3811A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,218,175,0.656
+3814A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,377,261,0.4111
+3820A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,479,293,0.3528
+3829A,Private for Profit,York,phase_1,Toronto,5.93,397,223,0.1537
+3832A,College,Toronto,phase_3,Toronto,5.93,213,148,
+3832B,College,Toronto,phase_3,Toronto,5.93,254,177,
+3832C,College,Toronto,phase_3,Toronto,5.93,202,141,0.1782
+3832D,College,Toronto,phase_3,Toronto,5.93,528,391,0.1477
+3834A,College,Halton,phase_1,Toronto,5.93,476,352,
+3837B,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,42,25,
+3854A,Not For Profit Agency,York,phase_1,Toronto,5.93,728,429,0.2019
+3854B,Not For Profit Agency,York,phase_1,Toronto,5.93,953,526,0.1605
+3858A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,309,218,0.1327
+3870A,Not For Profit Agency,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,363,256,0.1708
+3870C,Not For Profit Agency,Northeast,phase_3,Northeast,4.55,320,238,0.275
+3873A,Not For Profit Agency,Northeast,phase_3,Northeast,4.55,151,102,0.2914
+3898C,School Board,Toronto,phase_3,Toronto,5.93,312,232,
+3898D,School Board,York,phase_1,Toronto,5.93,319,203,
+3898E,School Board,Toronto,phase_3,Toronto,5.93,530,353,
+3898F,School Board,Toronto,phase_3,Toronto,5.93,456,324,0.1689
+3898G,School Board,Toronto,phase_3,Toronto,5.93,326,280,0.1258
+3906A,Not For Profit Agency,Durham,phase_2,Toronto,5.93,157,95,0.172
+3906B,Not For Profit Agency,Durham,phase_2,Toronto,5.93,248,154,0.3185
+3912A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,408,287,
+3916A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,252,173,0.254
+3933A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,1352,904,0.1206
+3933B,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,354,228,0.4661
+3947A,Not For Profit Agency,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,74,53,0.2973
+3954A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,850,584,0.1271
+3954B,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,899,620,0.1846
+3956A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,189,103,
+3961A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,801,578,0.1773
+3961B,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,497,362,
+3961C,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,808,581,0.1597
+3961F,Not For Profit Agency,York,phase_1,Toronto,5.93,449,243,0.2071
+3966A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,304,224,
+3971A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,300,217,0.2033
+3975A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,746,469,0.2534
+3975B,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,509,296,0.3556
+3980A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,156,101,
+3987A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,493,279,0.213
+3989A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,502,362,
+3989B,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,482,348,0.112
+3989C,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,452,326,0.1637
+3989D,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,1330,958,0.1496
+3989E,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,1088,784,0.1057
+3996B,Private for Profit,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,205,144,0.1854
+4000A,College,Toronto,phase_3,Toronto,5.93,392,283,0.125
+4004A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,216,130,0.4676
+4007A,Not For Profit Agency,Durham,phase_2,Toronto,5.93,137,94,
+4011A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,232,166,
+4014A,Not For Profit Agency,Peel,prototype,Toronto,5.93,,0,
+4017A,Not For Profit Agency,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,278,186,0.1655
+4017B,Not For Profit Agency,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,112,72,0.2768
+4021A,Not For Profit Agency,Durham,phase_2,Toronto,5.93,355,252,0.1352
+4021B,Not For Profit Agency,Durham,phase_2,Toronto,5.93,236,163,
+4036A,Not For Profit Agency,Northeast,phase_3,Northeast,4.55,773,532,0.2484
+4042A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,615,426,0.1512
+4042B,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,672,493,0.1577
+4042D,Not For Profit Agency,Peel,prototype,Toronto,5.93,,,
+4045A,College,Northeast,phase_3,Northeast,4.55,406,285,0.1404
+4045B,College,Northeast,phase_3,Northeast,4.55,214,156,0.3458
+4048A,Not For Profit Agency,Northeast,phase_3,Northeast,4.55,191,138,0.1257
+4055A,Municipal Government,Northeast,phase_3,Northeast,4.55,105,66,0.2571
+4059A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,269,144,0.2714
+4059B,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,247,142,0.1903
+4063A,School Board,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,369,261,0.1707
+4066A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,620,418,0.2532
+4066B,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,301,195,0.2458
+4066C,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,139,93,0.2302
+4066D,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,415,297,0.0988
+4066E,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,328,219,0.0823
+4074A,Not For Profit Agency,Northwest,phase_3,Northwest,4.6,560,344,0.3036
+4079A,College,Northeast,phase_3,Northeast,4.55,327,234,0.1865
+4079B,College,Northeast,phase_3,Northeast,4.55,368,258,0.2554
+4079C,College,Northeast,phase_3,Northeast,4.55,239,143,0.3138
+4079D,College,Northeast,phase_3,Northeast,4.55,48,14,
+4083A,College,Northwest,phase_3,Northwest,4.6,659,444,0.214
+4083B,College,Northwest,phase_3,Northwest,4.6,201,152,0.3333
+4083C,College,Northwest,phase_3,Northwest,4.6,158,132,0.1899
+4087A,Municipal Government,Northeast,phase_3,Northeast,4.55,36,23,
+4089A,Not For Profit Agency,Northeast,phase_3,Northeast,4.55,438,257,0.2215
+4092A,Private for Profit,Northwest,phase_3,Northwest,4.6,232,153,0.2155
+4096A,Not For Profit Agency,Kingston-Pembroke,phase_1,Kingston-Pembroke,4.58,149,121,0.1275
+4099A,Not For Profit Agency,Ottawa,phase_2,Ottawa,4.05,563,420,0.2025
+4099B,Not For Profit Agency,Ottawa,phase_2,Ottawa,4.05,250,190,0.2
+4103A,Not For Profit Agency,Kingston-Pembroke,phase_1,Kingston-Pembroke,4.58,246,175,0.1992
+4103B,Not For Profit Agency,Ottawa,phase_2,Ottawa,4.05,298,206,0.3188
+4103D,Not For Profit Agency,Kingston-Pembroke,phase_1,Kingston-Pembroke,4.58,200,142,0.36
+4107A,Not For Profit Agency,Northwest,phase_3,Northwest,4.6,103,85,
+4110A,Not For Profit Agency,Northwest,phase_3,Northwest,4.6,57,31,
+4113A,Not For Profit Agency,Northwest,phase_3,Northwest,4.6,15,11,
+4118A,College,Northeast,phase_3,Northeast,4.55,269,208,0.1115
+4118C,College,Northeast,phase_3,Northeast,4.55,112,87,
+4118D,College,Northeast,phase_3,Northeast,4.55,437,340,0.222
+4118E,College,Northeast,phase_3,Northeast,4.55,333,256,0.2342
+4118F,College,Northeast,phase_3,Northeast,4.55,426,303,0.2958
+4118G,College,Northeast,phase_3,Northeast,4.55,184,129,0.3152
+4118H,College,Northeast,phase_3,Northeast,4.55,490,339,0.1143
+4118K,College,Toronto,phase_3,Toronto,5.93,138,88,
+4118M,College,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,167,105,0.479
+4118S,College,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,301,185,
+4118T,College,London,phase_2,London,5.3,197,130,
+4127A,Not For Profit Agency,Northwest,phase_3,Northwest,4.6,49,45,
+4130A,Not For Profit Agency,Northwest,phase_3,Northwest,4.6,119,82,0.4202
+4134A,School Board,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,317,174,0.1987
+4134B,School Board,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,339,215,0.1386
+4138A,Not For Profit Agency,Northeast,phase_3,Northeast,4.55,583,349,0.3533
+4150C,Not For Profit Agency,Halton,phase_1,Hamilton-Niagara Peninsula,4.9,415,262,0.0795
+4158A,College,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,333,215,0.0931
+4158B,College,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,181,126,0.1713
+4158C,College,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,220,186,
+4159B,Not For Profit Agency,Halton,phase_1,Hamilton-Niagara Peninsula,4.9,185,107,0.0973
+4176A,Not For Profit Agency,Hamilton-Niagara Peninsula,prototype,Hamilton-Niagara Peninsula,4.9,219,161,0.1279
+4184A,Not For Profit Agency,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,687,470,0.1616
+4202A,Not For Profit Agency,Stratford-Bruce Peninsula,phase_1,Stratford-Bruce Peninsula,4.2,1131,778,0.3245
+4217A,Not For Profit Agency,Northeast,phase_3,Northeast,4.55,250,198,0.148
+4220A,Not For Profit Agency,London,phase_2,London,5.3,837,593,
+4224A,Not For Profit Agency,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,198,143,
+4224B,Not For Profit Agency,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,251,170,0.1952
+4224C,Not For Profit Agency,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,782,646,0.055
+4229A,Not For Profit Agency,Stratford-Bruce Peninsula,phase_1,Stratford-Bruce Peninsula,4.2,106,75,0.1509
+4229B,Not For Profit Agency,Stratford-Bruce Peninsula,phase_1,Stratford-Bruce Peninsula,4.2,73,57,
+4229C,Not For Profit Agency,Stratford-Bruce Peninsula,phase_1,Stratford-Bruce Peninsula,4.2,31,25,
+4233A,College,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,490,268,0.2633
+4233B,College,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,593,394,0.1686
+4233C,College,Muskoka-Kawarthas,prototype,Muskoka-Kawarthas,4.35,143,99,
+4239A,College,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,760,524,0.0684
+4239B,College,Stratford-Bruce Peninsula,phase_1,Stratford-Bruce Peninsula,4.2,300,230,0.3833
+4249A,Not For Profit Agency,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,367,240,0.218
+4249B,Not For Profit Agency,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,139,92,0.1871
+4264A,Not For Profit Agency,London,phase_2,London,5.3,141,97,0.2057
+4273A,Municipal Government,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,430,288,
+4273C,Municipal Government,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,,0,
+4284A,Not For Profit Agency,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,152,110,0.1908
+4287A,College,London,phase_2,London,5.3,294,185,0.432
+4287B,College,London,phase_2,London,5.3,439,268,0.1777
+4287D,College,London,phase_2,London,5.3,199,135,0.2362
+4296A,Not For Profit Agency,London,phase_2,London,5.3,118,72,0.2203
+4299A,College,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,358,250,0.1899
+4310A,Not For Profit Agency,London,phase_2,London,5.3,294,221,0.2007
+4321A,College,Kingston-Pembroke,phase_1,Kingston-Pembroke,4.58,231,155,0.1472
+4321B,College,Ottawa,phase_2,Ottawa,4.05,606,343,0.1551
+4321D,College,Kingston-Pembroke,phase_1,Kingston-Pembroke,4.58,125,91,0.168
+4325A,Not For Profit Agency,London,phase_2,London,5.3,433,329,0.2217
+4325B,Not For Profit Agency,London,phase_2,London,5.3,59,43,
+4328A,Not For Profit Agency,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,60,47,0.2833
+4332A,Indian Band,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,53,33,
+4333A,Not For Profit Agency,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,155,110,
+4333B,Not For Profit Agency,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,205,135,0.1024
+4334A,Not For Profit Agency,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,229,161,0.1921
+4337A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,129,70,0.3643
+4343B,School Board,Stratford-Bruce Peninsula,phase_1,Stratford-Bruce Peninsula,4.2,203,162,0.197
+4343C,School Board,Stratford-Bruce Peninsula,phase_1,Stratford-Bruce Peninsula,4.2,153,111,0.1503
+4343D,School Board,Stratford-Bruce Peninsula,phase_1,Stratford-Bruce Peninsula,4.2,104,82,0.2596
+4343E,School Board,Stratford-Bruce Peninsula,phase_1,Stratford-Bruce Peninsula,4.2,94,66,0.3298
+4343F,School Board,Stratford-Bruce Peninsula,phase_1,Stratford-Bruce Peninsula,4.2,61,42,0.2787
+4344A,Not For Profit Agency,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,271,188,0.0996
+4345A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,136,33,
+4347A,Not For Profit Agency,London,phase_2,London,5.3,765,544,0.1412
+4348A,Not For Profit Agency,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,303,214,
+4365A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,1083,729,0.1357
+4374A,College,Durham,phase_2,Toronto,5.93,239,168,0.159
+4374B,College,Durham,phase_2,Toronto,5.93,279,197,0.1541
+4374D,College,Durham,phase_2,Toronto,5.93,232,161,0.1422
+4375A,Private for Profit,York,phase_1,Toronto,5.93,1292,818,0.0673
+4385A,Not For Profit Agency,London,phase_2,London,5.3,100,71,0.23
+4671B,Not For Profit Agency,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,183,130,
+5176A,Not For Profit Agency,London,phase_2,London,5.3,408,270,0.5539
+5176B,Not For Profit Agency,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,424,291,0.2146
+5176C,Not For Profit Agency,Windsor-Sarnia,phase_2,Windsor-Sarnia,6.23,427,282,0.3302
+5185A,Indian Band,Northeast,phase_3,Northeast,4.55,536,484,
+5188A,Not For Profit Agency,Toronto,phase_3,Toronto,5.93,27,,
+5259A,Not For Profit Agency,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,524,362,
+5259B,Not For Profit Agency,Kitchener-Waterloo-Barrie,phase_2,Kitchener-Waterloo-Barrie,4.98,268,190,

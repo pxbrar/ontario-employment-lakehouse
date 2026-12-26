@@ -22,3 +22,23 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Run the pipeline locally on the published files and check the results
         run: python -m pytest -q
+
+  r-analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+      - name: Run the site analysis in base R
+        run: Rscript analysis/site_outcomes.R
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site-analysis
+          path: |
+            docs/site-analysis.md
+            analysis/output/
+      - name: The report and results in the repository are what R produces
+        run: git diff --exit-code -- docs/site-analysis.md analysis/output/results.csv analysis/output/regions.csv
